@@ -1,4 +1,3 @@
-
 package LibraryPal.demo.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
