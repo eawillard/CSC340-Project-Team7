@@ -117,6 +117,18 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="imageUrl">Book Cover Image URL</label>
+                            <input
+                                type="url"
+                                id="imageUrl"
+                                name="imageUrl"
+                                maxlength="1000"
+                                placeholder="https://example.com/book-cover.jpg"
+                                value="${formImageUrl!''}">
+                            <small>Optional: Paste a URL for the book cover.</small>
+                        </div>
+
+                        <div class="form-group">
                             <label for="libraryId">Library Location *</label>
                             <select id="libraryId" name="libraryId" required>
                                 <option value="">Select a library</option>

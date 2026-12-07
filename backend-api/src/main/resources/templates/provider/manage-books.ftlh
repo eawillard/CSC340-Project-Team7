@@ -74,6 +74,13 @@
 
                         <div class="card-content">
 
+                            <!-- BOOK COVER IMAGE -->
+                            <img
+                                src="${(book.imageUrl!'')?has_content?then(book.imageUrl, '/images/default-placeholder.png')}"
+                                onerror="this.onerror=null; this.src='/images/default-placeholder.png';"
+                                alt="Cover of ${book.title}"
+                                style="width:150px; height:200px; object-fit:contain; border-radius:8px; background:#f5f5f5; margin-bottom:1rem;">
+
                             <h3>${book.title}</h3>
 
                             <p>

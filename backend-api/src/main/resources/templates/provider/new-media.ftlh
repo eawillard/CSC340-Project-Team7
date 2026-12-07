@@ -106,6 +106,18 @@
                         </div>
 
                         <div class="form-group">
+                            <label for="imageUrl">Media Image URL</label>
+                            <input
+                                type="url"
+                                id="imageUrl"
+                                name="imageUrl"
+                                maxlength="1000"
+                                placeholder="https://example.com/media-cover.jpg"
+                                value="${formImageUrl!''}">
+                            <small>Optional: Paste an image URL for this media item.</small>
+                        </div>
+
+                        <div class="form-group">
                             <label for="libraryId">Library Location *</label>
                             <select id="libraryId" name="libraryId" required>
                                 <option value="">Select a library</option>

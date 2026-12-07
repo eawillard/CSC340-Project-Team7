@@ -19,6 +19,8 @@ public class MediaRequest {
     @NotBlank
     private String description;
 
+    private String imageUrl;
+
     @NotNull
     @Min(1)
     private Integer totalCopies;
@@ -56,6 +58,9 @@ public class MediaRequest {
     public void setDescription(String description) {
         this.description = description;
     }
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
     public Integer getTotalCopies() { return totalCopies; }
     public void setTotalCopies(Integer totalCopies) {

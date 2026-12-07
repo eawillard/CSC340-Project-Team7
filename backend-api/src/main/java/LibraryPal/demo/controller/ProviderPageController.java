@@ -352,6 +352,7 @@ public class ProviderPageController {
             @RequestParam(required = false) Integer publicationYear,
             @RequestParam Integer totalCopies,
             @RequestParam String description,
+            @RequestParam(required = false) String imageUrl,
             @RequestParam Long libraryId,
             Model model) {
 
@@ -398,6 +399,7 @@ public class ProviderPageController {
                 );
             }
 
+         
             Book book = new Book();
             book.setTitle(title.trim());
             book.setAuthor(author.trim());
@@ -411,7 +413,15 @@ public class ProviderPageController {
             book.setLocation(library.getName());
             book.setLocalLibrary(library);
 
+            // Save optional book cover image URL
+            book.setImageUrl(
+                imageUrl == null || imageUrl.isBlank()
+                    ? null
+                    : imageUrl.trim()
+            );
+
             bookRepository.save(book);
+
 
             return "redirect:/provider/books";
 
@@ -428,6 +438,7 @@ public class ProviderPageController {
             model.addAttribute("formPublicationYear", publicationYear);
             model.addAttribute("formTotalCopies", totalCopies);
             model.addAttribute("formDescription", description);
+            model.addAttribute("formImageUrl", imageUrl);
             model.addAttribute("formLocation", libraryId);
 
             model.addAttribute(
@@ -672,6 +683,7 @@ public class ProviderPageController {
             @RequestParam(required = false) String category,
             @RequestParam Integer totalCopies,
             @RequestParam String description,
+            @RequestParam(required = false) String imageUrl,
             @RequestParam Long libraryId,
             Model model) {
 
@@ -718,7 +730,12 @@ public class ProviderPageController {
             media.setDescription(description.trim());
             media.setLocation(library.getName());
             media.setLocalLibrary(library);
-
+         
+            media.setImageUrl(
+                  imageUrl == null || imageUrl.isBlank()
+                        ? null
+                     : imageUrl.trim()
+        );
             mediaRepository.save(media);
 
             return "redirect:/provider/media";
@@ -733,6 +750,7 @@ public class ProviderPageController {
             model.addAttribute("formCategory", category);
             model.addAttribute("formTotalCopies", totalCopies);
             model.addAttribute("formDescription", description);
+            model.addAttribute("formImageUrl", imageUrl);
             model.addAttribute("formLibraryId", libraryId);
 
             model.addAttribute(
@@ -787,6 +805,7 @@ public class ProviderPageController {
             @RequestParam(required = false) String category,
             @RequestParam Integer totalCopies,
             @RequestParam String description,
+            @RequestParam(required = false) String imageUrl,
             @RequestParam Long libraryId,
             Model model) {
 
@@ -854,7 +873,12 @@ public class ProviderPageController {
             media.setAvailable(totalCopies - checkedOut > 0);
             media.setDescription(description.trim());
             media.setLocation(library.getName());
-
+            
+        media.setImageUrl(
+          imageUrl == null || imageUrl.isBlank()
+             ? null
+            : imageUrl.trim()
+        );
             mediaRepository.save(media);
 
             return "redirect:/provider/media";
