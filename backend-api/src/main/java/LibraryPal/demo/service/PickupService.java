@@ -144,4 +144,70 @@ public class PickupService {
             throw new IllegalArgumentException("That date is not valid");
         }
     }
+    
+    //  PROVIDER SIDE OF SERVICE REQUESTS
+    // PROVIDER: Retrieve requests belonging to assigned libraries
+    @Transactional(readOnly = true)
+    public List<ServiceRequest> getForLibraries(
+            List<Long> libraryIds) {
+
+        if (libraryIds == null || libraryIds.isEmpty()) {
+            return List.of();
+        }
+
+        return requestRepository
+                .findByBook_LocalLibrary_IdInOrderByDateAddedDesc(
+                        libraryIds);
+    }
+
+    // PROVIDER: Approve or deny a request
+    @Transactional
+    public ServiceRequest updateProviderDecision(
+            Long requestId,
+            List<Long> libraryIds,
+            String decision) {
+
+        if (!"APPROVED".equals(decision)
+                && !"DENIED".equals(decision)) {
+            throw new IllegalArgumentException(
+                    "Invalid request decision");
+        }
+
+        ServiceRequest request = requestRepository.findById(requestId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Request not found"));
+
+        if (request.getBook() == null
+                || request.getBook().getLocalLibrary() == null
+                || !libraryIds.contains(
+                        request.getBook().getLocalLibrary().getId())) {
+
+            throw new IllegalArgumentException(
+                    "You cannot manage this request");
+        }
+
+        if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
+            throw new IllegalArgumentException(
+                    "This request has already been processed");
+        }
+
+        // Restore the reserved copy if a pickup is denied
+        if ("DENIED".equals(decision)
+                && PICKUP.equalsIgnoreCase(request.getRequestType())) {
+
+            Book book = request.getBook();
+
+            if (book.getAvailableCopies() < book.getTotalCopies()) {
+                book.setAvailableCopies(
+                        book.getAvailableCopies() + 1);
+
+                bookRepository.save(book);
+            }
+        }
+
+        request.setStatus(decision);
+
+        return requestRepository.save(request);
+    }
+
 }

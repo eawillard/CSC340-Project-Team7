@@ -1,7 +1,7 @@
 <nav>
     <div class="navbar">
 
-        <a href="/provider/dashboard" class="navbar-brand">
+        <a href="/" class="navbar-brand">
             LibraryPal
         </a>
 
