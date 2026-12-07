@@ -2,12 +2,20 @@ package LibraryPal.demo.repository;
 
 import LibraryPal.demo.entity.Media;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.EntityGraph;
 
 import java.util.List;
 
 public interface MediaRepository extends JpaRepository<Media, Long> {
 
-    List<Media> findByAvailableTrue();
+    // Find all media with at least one available copy.
+    @EntityGraph(attributePaths = "localLibrary")
+    List<Media> findByAvailableCopiesGreaterThan(Integer copies);
 
+    // Find all media belonging to a particular library.
+    @EntityGraph(attributePaths = "localLibrary")
     List<Media> findByLocalLibraryId(Long libraryId);
+
+    // Count media records in a particular library.
+    long countByLocalLibraryId(Long libraryId);
 }

@@ -1,13 +1,16 @@
-
 package LibraryPal.demo.controller;
 
 import LibraryPal.demo.dto.MediaRequest;
 import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.service.MediaService;
+
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -21,61 +24,103 @@ public class MediaController {
         this.service = service;
     }
 
+    // Get logged-in coordinator ID
+    private Long getCoordinatorId(HttpSession session) {
+
+        Object id = session.getAttribute("coordinatorId");
+
+        if (!(id instanceof Long coordinatorId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please log in."
+            );
+        }
+
+        return coordinatorId;
+    }
+
+    // Convert request into Media entity
     private Media toEntity(MediaRequest body) {
+
         Media media = new Media();
+
         media.setTitle(body.getTitle());
         media.setMediaType(body.getMediaType());
         media.setCreator(body.getCreator());
         media.setIsbn(body.getIsbn());
         media.setCategory(body.getCategory());
         media.setDescription(body.getDescription());
-        media.setCopies(body.getCopies());
+        media.setTotalCopies(body.getTotalCopies());
+        media.setAvailableCopies(body.getAvailableCopies());
         media.setLocation(body.getLocation());
-        media.setAvailable(
-                body.getAvailable() == null || body.getAvailable());
+
         return media;
     }
 
+    // CREATE MEDIA
     @PostMapping
     public ResponseEntity<Media> create(
-            @Valid @RequestBody MediaRequest body) {
+            @Valid @RequestBody MediaRequest body,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
         Media created = service.create(
-                toEntity(body), body.getLibraryId());
+                toEntity(body),
+                body.getLibraryId(),
+                coordinatorId
+        );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
+    // GET ALL MEDIA
     @GetMapping
     public List<Media> getAll() {
         return service.getAll();
     }
 
-    @GetMapping("/available")
-    public List<Media> getAvailable() {
-        return service.getAvailable();
-    }
-
+    // GET MEDIA BY ID
     @GetMapping("/{id}")
     public Media getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
+    // GET MEDIA BY LIBRARY
     @GetMapping("/library/{libraryId}")
-    public List<Media> getByLibrary(@PathVariable Long libraryId) {
+    public List<Media> getByLibrary(
+            @PathVariable Long libraryId) {
+
         return service.getByLibrary(libraryId);
     }
 
+    // UPDATE MEDIA
     @PutMapping("/{id}")
     public Media update(
             @PathVariable Long id,
-            @Valid @RequestBody MediaRequest body) {
+            @Valid @RequestBody MediaRequest body,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
         return service.update(
-                id, toEntity(body), body.getLibraryId());
+                id,
+                toEntity(body),
+                body.getLibraryId(),
+                coordinatorId
+        );
     }
 
+    // DELETE MEDIA
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        service.delete(id, coordinatorId);
+
         return ResponseEntity.noContent().build();
     }
 }

@@ -3,15 +3,18 @@ package LibraryPal.demo.controller;
 import jakarta.servlet.http.HttpSession;
 
 import LibraryPal.demo.entity.Book;
+import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Coordinator;
 import LibraryPal.demo.entity.LocalLibrary;
 
 import LibraryPal.demo.repository.BookRepository;
+import LibraryPal.demo.repository.MediaRepository;
 import LibraryPal.demo.repository.LocalLibraryRepository;
 import LibraryPal.demo.repository.CoordinatorRepository;
 
 import LibraryPal.demo.service.CoordinatorService;
 import LibraryPal.demo.service.LocalLibraryService;
+
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -31,6 +34,7 @@ public class ProviderPageController {
     private final CoordinatorService coordinatorService;
     private final PasswordEncoder passwordEncoder;
     private final BookRepository bookRepository;
+    private final MediaRepository mediaRepository;
     private final LocalLibraryRepository localLibraryRepository;
     private final LocalLibraryService localLibraryService;
     private final CoordinatorRepository coordinatorRepository;
@@ -39,6 +43,7 @@ public class ProviderPageController {
             CoordinatorService coordinatorService,
             PasswordEncoder passwordEncoder,
             BookRepository bookRepository,
+            MediaRepository mediaRepository,
             LocalLibraryRepository localLibraryRepository,
             LocalLibraryService localLibraryService,
             CoordinatorRepository coordinatorRepository
@@ -46,6 +51,7 @@ public class ProviderPageController {
         this.coordinatorService = coordinatorService;
         this.passwordEncoder = passwordEncoder;
         this.bookRepository = bookRepository;
+        this.mediaRepository = mediaRepository;
         this.localLibraryRepository = localLibraryRepository;
         this.localLibraryService = localLibraryService;
         this.coordinatorRepository = coordinatorRepository;
@@ -588,7 +594,7 @@ public class ProviderPageController {
                         HttpStatus.NOT_FOUND,
                         "Book not found"
                 ));
-
+        // VERIFY BOOK OWNERSHIP
         verifyBookOwnership(book, coordinatorId);
 
         try {
@@ -599,6 +605,318 @@ public class ProviderPageController {
             return "redirect:/provider/books?deleteError";
         }
     }
+    
+    // MANAGE MEDIA
+
+    @GetMapping("/media")
+    public String manageMedia(
+            HttpSession session,
+            Model model) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        List<LocalLibrary> libraries =
+                localLibraryService.getByCoordinator(coordinatorId);
+
+        List<Media> media = libraries.stream()
+                .flatMap(library ->
+                        mediaRepository.findByLocalLibraryId(library.getId())
+                                .stream())
+                .toList();
+
+        int totalCopies = media.stream()
+                .mapToInt(Media::getTotalCopies)
+                .sum();
+
+        int availableCopies = media.stream()
+                .mapToInt(Media::getAvailableCopies)
+                .sum();
+
+        model.addAttribute("media", media);
+        model.addAttribute("totalMedia", media.size());
+        model.addAttribute("totalCopies", totalCopies);
+        model.addAttribute("availableCopies", availableCopies);
+        model.addAttribute(
+                "checkedOutCopies",
+                totalCopies - availableCopies
+        );
+
+        return "provider/manage-media";
+    }
+
+    // ADD MEDIA - GET
+
+    @GetMapping("/media/new")
+    public String newMedia(
+            HttpSession session,
+            Model model) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        model.addAttribute("libraries",
+                localLibraryRepository.findDistinctByCoordinators_Id(
+                        coordinatorId));
+
+        return "provider/new-media";
+    }
+
+    // ADD MEDIA - POST
+
+    @PostMapping("/media/new")
+    public String addMedia(
+            HttpSession session,
+            @RequestParam String title,
+            @RequestParam String mediaType,
+            @RequestParam(required = false) String creator,
+            @RequestParam(required = false) String isbn,
+            @RequestParam(required = false) String category,
+            @RequestParam Integer totalCopies,
+            @RequestParam String description,
+            @RequestParam Long libraryId,
+            Model model) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        try {
+
+            LocalLibrary library =
+                    localLibraryRepository.findDistinctByCoordinators_Id(
+                            coordinatorId)
+                            .stream()
+                            .filter(l -> l.getId().equals(libraryId))
+                            .findFirst()
+                            .orElseThrow(() -> new ResponseStatusException(
+                                    HttpStatus.FORBIDDEN,
+                                    "You are not assigned to this library"
+                            ));
+
+            if (title.isBlank() ||
+                    mediaType.isBlank() ||
+                    description.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "Please complete all required fields."
+                );
+            }
+
+            if (totalCopies == null || totalCopies < 1) {
+                throw new IllegalArgumentException(
+                        "You must add at least one copy."
+                );
+            }
+
+            Media media = new Media();
+
+            media.setTitle(title.trim());
+            media.setMediaType(mediaType.trim());
+            media.setCreator(creator);
+            media.setIsbn(isbn);
+            media.setCategory(category);
+            media.setTotalCopies(totalCopies);
+            media.setAvailableCopies(totalCopies);
+            media.setAvailable(true);
+            media.setDescription(description.trim());
+            media.setLocation(library.getName());
+            media.setLocalLibrary(library);
+
+            mediaRepository.save(media);
+
+            return "redirect:/provider/media";
+
+        } catch (IllegalArgumentException ex) {
+
+            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("formTitle", title);
+            model.addAttribute("formMediaType", mediaType);
+            model.addAttribute("formCreator", creator);
+            model.addAttribute("formIsbn", isbn);
+            model.addAttribute("formCategory", category);
+            model.addAttribute("formTotalCopies", totalCopies);
+            model.addAttribute("formDescription", description);
+            model.addAttribute("formLibraryId", libraryId);
+
+            model.addAttribute(
+                    "libraries",
+                    localLibraryRepository.findDistinctByCoordinators_Id(
+                            coordinatorId)
+            );
+
+            return "provider/new-media";
+        }
+    }
+
+    // EDIT MEDIA - GET
+
+    @GetMapping("/media/{id}/edit")
+    public String editMedia(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        Media media = mediaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Media not found"
+                ));
+
+        verifyMediaOwnership(media, coordinatorId);
+
+        model.addAttribute("media", media);
+
+        model.addAttribute(
+                "libraries",
+                localLibraryRepository.findDistinctByCoordinators_Id(
+                        coordinatorId)
+        );
+
+        return "provider/edit-media";
+    }
+
+    // EDIT MEDIA - POST
+
+    @PostMapping("/media/{id}/edit")
+    public String updateMedia(
+            @PathVariable Long id,
+            HttpSession session,
+            @RequestParam String title,
+            @RequestParam String mediaType,
+            @RequestParam(required = false) String creator,
+            @RequestParam(required = false) String isbn,
+            @RequestParam(required = false) String category,
+            @RequestParam Integer totalCopies,
+            @RequestParam String description,
+            @RequestParam Long libraryId,
+            Model model) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        Media media = mediaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Media not found"
+                ));
+
+        verifyMediaOwnership(media, coordinatorId);
+
+        LocalLibrary library =
+                localLibraryRepository.findDistinctByCoordinators_Id(
+                        coordinatorId)
+                        .stream()
+                        .filter(l -> l.getId().equals(libraryId))
+                        .findFirst()
+                        .orElseThrow(() -> new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "You are not assigned to this library"
+                        ));
+
+        if (!media.getLocalLibrary().getId().equals(library.getId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "You cannot move media to another library."
+            );
+        }
+
+        try {
+
+            if (title.isBlank() ||
+                    mediaType.isBlank() ||
+                    description.isBlank()) {
+
+                throw new IllegalArgumentException(
+                        "Please complete all required fields."
+                );
+            }
+
+            if (totalCopies == null || totalCopies < 1) {
+                throw new IllegalArgumentException(
+                        "Total copies must be at least one."
+                );
+            }
+
+            int checkedOut =
+                    media.getTotalCopies() - media.getAvailableCopies();
+
+            if (totalCopies < checkedOut) {
+                throw new IllegalArgumentException(
+                        "Total copies cannot be less than copies checked out."
+                );
+            }
+
+            media.setTitle(title.trim());
+            media.setMediaType(mediaType.trim());
+            media.setCreator(creator);
+            media.setIsbn(isbn);
+            media.setCategory(category);
+            media.setTotalCopies(totalCopies);
+            media.setAvailableCopies(totalCopies - checkedOut);
+            media.setAvailable(totalCopies - checkedOut > 0);
+            media.setDescription(description.trim());
+            media.setLocation(library.getName());
+
+            mediaRepository.save(media);
+
+            return "redirect:/provider/media";
+
+        } catch (IllegalArgumentException ex) {
+
+            model.addAttribute("media", media);
+            model.addAttribute("errorMessage", ex.getMessage());
+
+            model.addAttribute(
+                    "libraries",
+                    localLibraryRepository.findDistinctByCoordinators_Id(
+                            coordinatorId)
+            );
+
+            return "provider/edit-media";
+        }
+    }
+
+    // DELETE MEDIA
+
+    @PostMapping("/media/{id}/delete")
+    public String deleteMedia(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        Media media = mediaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Media not found"
+                ));
+
+        verifyMediaOwnership(media, coordinatorId);
+
+        mediaRepository.delete(media);
+
+        return "redirect:/provider/media";
+    }
+
+    // VERIFY MEDIA OWNERSHIP
+
+    private void verifyMediaOwnership(
+        Media media,
+        Long coordinatorId) {
+
+          Long libraryId = media.getLocalLibrary().getId();
+
+          boolean assigned = localLibraryRepository
+            .findDistinctByCoordinators_Id(coordinatorId)
+            .stream()
+            .anyMatch(library ->
+                    library.getId().equals(libraryId));
+
+          if (!assigned) {
+        throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Media not found"
+        );
+    }
+}
 
     // MANAGE LIBRARIES
 
