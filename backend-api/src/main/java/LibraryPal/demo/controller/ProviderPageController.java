@@ -14,6 +14,7 @@ import LibraryPal.demo.repository.CoordinatorRepository;
 
 import LibraryPal.demo.service.CoordinatorService;
 import LibraryPal.demo.service.LocalLibraryService;
+import LibraryPal.demo.service.PickupService;
 
 
 import java.util.Set;
@@ -38,6 +39,7 @@ public class ProviderPageController {
     private final LocalLibraryRepository localLibraryRepository;
     private final LocalLibraryService localLibraryService;
     private final CoordinatorRepository coordinatorRepository;
+    private final PickupService pickupService;
 
     public ProviderPageController(
             CoordinatorService coordinatorService,
@@ -46,7 +48,8 @@ public class ProviderPageController {
             MediaRepository mediaRepository,
             LocalLibraryRepository localLibraryRepository,
             LocalLibraryService localLibraryService,
-            CoordinatorRepository coordinatorRepository
+            CoordinatorRepository coordinatorRepository,
+            PickupService pickupService
     ) {
         this.coordinatorService = coordinatorService;
         this.passwordEncoder = passwordEncoder;
@@ -55,6 +58,7 @@ public class ProviderPageController {
         this.localLibraryRepository = localLibraryRepository;
         this.localLibraryService = localLibraryService;
         this.coordinatorRepository = coordinatorRepository;
+        this.pickupService = pickupService;
     }
 
     // SESSION MANAGEMENT
@@ -155,36 +159,41 @@ public class ProviderPageController {
             Model model) {
 
         Coordinator coordinator = getCurrentCoordinator(session);
-
         List<LocalLibrary> libraries =
-        localLibraryService.getByCoordinator(coordinator.getId());
+                localLibraryService.getByCoordinator(coordinator.getId());
 
         List<Book> books = libraries.stream()
-        .flatMap(library ->
-                bookRepository.findByLocalLibraryId(library.getId())
-                        .stream())
-        .toList();
+                .flatMap(library -> bookRepository
+                        .findByLocalLibraryId(library.getId()).stream())
+                .toList();
         int totalCopies = books.stream()
-                .mapToInt(Book::getTotalCopies)
+                .mapToInt(book -> book.getTotalCopies())
+                .sum();
+        int availableCopies = books.stream()
+                .mapToInt(book -> book.getAvailableCopies())
                 .sum();
 
-        int availableCopies = books.stream()
-                .mapToInt(Book::getAvailableCopies)
-                .sum();
+        List<Long> libraryIds = libraries.stream()
+                .map(library -> library.getId())
+                .toList();
+        long pendingRequests = pickupService.getForLibraries(libraryIds)
+                .stream()
+                .filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
+                .count();
 
         model.addAttribute("provider", coordinator);
         model.addAttribute("coordinator", coordinator);
         model.addAttribute("books", books);
         model.addAttribute("totalBooks", books.size());
+        model.addAttribute("totalCopies", totalCopies);
         model.addAttribute("availableBooks", availableCopies);
-        model.addAttribute("totalCustomers", 0);
-        model.addAttribute("pendingRequests", 0);
-
+        model.addAttribute("pendingRequests", pendingRequests);
         model.addAttribute("pickups", List.of());
         model.addAttribute("reviews", List.of());
 
         return "provider/dashboard";
     }
+
 
     // PROVIDER PROFILE
 
@@ -1012,19 +1021,20 @@ public class ProviderPageController {
 
         return "redirect:/provider/libraries";
     }
+
     // DELETE LIBRARY
 
-@PostMapping("/libraries/{id}/delete")
-public String deleteLibrary(
-        @PathVariable Long id,
-        HttpSession session) {
+    @PostMapping("/libraries/{id}/delete")
+    public String deleteLibrary(
+            @PathVariable Long id,
+            HttpSession session) {
 
-    getCoordinatorId(session);
+        getCoordinatorId(session);
 
-    localLibraryService.delete(id);
+        localLibraryService.delete(id);
 
-    return "redirect:/provider/libraries";
-}
+        return "redirect:/provider/libraries";
+    }
 
     // LOG OUT
 
@@ -1035,4 +1045,67 @@ public String deleteLibrary(
 
         return "redirect:/login";
     }
+
+    // VIEW CUSTOMER REQUESTS
+
+    @GetMapping("/requests")
+    public String manageRequests(
+            HttpSession session,
+            Model model) {
+
+        Coordinator coordinator = getCurrentCoordinator(session);
+        List<Long> libraryIds = getCoordinatorLibraryIds(coordinator.getId());
+        List<LibraryPal.demo.entity.ServiceRequest> requests =
+                pickupService.getForLibraries(libraryIds);
+
+        model.addAttribute("provider", coordinator);
+        model.addAttribute("requests", requests);
+        model.addAttribute(
+                "pendingCount",
+                requests.stream()
+                        .filter(r -> "PENDING".equalsIgnoreCase(r.getStatus()))
+                        .count()
+        );
+
+        return "provider/manage-requests";
+    }
+
+    // APPROVE REQUEST
+
+    @PostMapping("/requests/{id}/approve")
+    public String approveRequest(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+        List<Long> libraryIds = getCoordinatorLibraryIds(coordinatorId);
+
+        pickupService.updateProviderDecision(id, libraryIds, "APPROVED");
+
+        return "redirect:/provider/requests";
+    }
+
+    // DENY REQUEST
+
+    @PostMapping("/requests/{id}/deny")
+    public String denyRequest(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+        List<Long> libraryIds = getCoordinatorLibraryIds(coordinatorId);
+
+        pickupService.updateProviderDecision(id, libraryIds, "DENIED");
+
+        return "redirect:/provider/requests";
+    }
+    private List<Long> getCoordinatorLibraryIds(Long coordinatorId) {
+        return localLibraryService.getByCoordinator(coordinatorId)
+                .stream()
+                .filter(library -> library != null)
+                .map(library -> library.getId())
+                .filter(id -> id != null)
+                .toList();
+    }
+
 }

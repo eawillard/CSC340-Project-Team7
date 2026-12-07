@@ -50,23 +50,19 @@
                     </div>
                 </div>
 
-                <div class="stat-card">
+                <a href="/provider/requests"
+                   class="stat-card"
+                   style="text-decoration:none; color:inherit;">
                     <div class="stat-number">
                         ${pendingRequests!0}
                     </div>
                     <div class="stat-label">
                         Pending Requests
                     </div>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-number">
-                        ${totalCustomers!0}
-                    </div>
-                    <div class="stat-label">
-                        Customers
-                    </div>
-                </div>
+                    <p style="margin-top:0.5rem;">
+                        View and manage requests →
+                    </p>
+                </a>
 
             </div>
 
