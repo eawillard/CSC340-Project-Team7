@@ -1,4 +1,3 @@
-
 package LibraryPal.demo.service;
 
 import LibraryPal.demo.entity.Coordinator;
@@ -77,8 +76,8 @@ public class MediaService {
         updateFields(media, request);
 
     media.setAvailable(media.getAvailableCopies() > 0);
-
     media.setLocalLibrary(library);
+    media.setImageUrl(updated.getImageUrl());
 
         return mediaRepository.save(media);
     }
@@ -203,5 +202,6 @@ public class MediaService {
     media.setAvailableCopies(updated.getAvailableCopies());
     media.setAvailable(updated.getAvailableCopies() > 0);
     media.setLocation(updated.getLocation().trim());
+    media.setImageUrl(updated.getImageUrl());
     }
 }

@@ -78,6 +78,13 @@
 
                         <div class="card-content">
 
+                            <!-- MEDIA IMAGE -->
+                            <img
+                                src="${(item.imageUrl!'')?has_content?then(item.imageUrl, '/images/default-placeholder.png')}"
+                                onerror="this.onerror=null; this.src='/images/default-placeholder.png';"
+                                alt="Image of ${item.title}"
+                                style="width:150px; height:200px; object-fit:contain; border-radius:8px; background:#f5f5f5; margin-bottom:1rem;">
+
                             <h3>${item.title}</h3>
 
                             <p>

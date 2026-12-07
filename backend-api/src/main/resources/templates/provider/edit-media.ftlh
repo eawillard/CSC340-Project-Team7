@@ -98,6 +98,18 @@
                                 maxlength="2000"
                                 required>${media.description}</textarea>
                         </div>
+                        
+                        <div class="form-group">
+                            <label for="imageUrl">Media Image URL</label>
+                            <input
+                                type="url"
+                                id="imageUrl"
+                                name="imageUrl"
+                                maxlength="1000"
+                                placeholder="https://example.com/media-cover.jpg"
+                                value="${media.imageUrl!''}">
+                            <small>Optional: Paste an image URL for this media item.</small>
+                        </div>
 
                         <div class="form-group">
                             <label for="libraryId">Library *</label>

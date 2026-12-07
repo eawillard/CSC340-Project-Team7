@@ -48,6 +48,17 @@ public class Media {
     @NotBlank
     @Column(nullable = false)
     private String location;
+  
+    @Column(length = 1000)
+    private String imageUrl;
+
+    public String getImageUrl() {
+    return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+    }
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "local_library_id", nullable = false)

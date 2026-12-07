@@ -50,6 +50,7 @@ public class MediaController {
         media.setIsbn(body.getIsbn());
         media.setCategory(body.getCategory());
         media.setDescription(body.getDescription());
+        media.setImageUrl(body.getImageUrl());
         media.setTotalCopies(body.getTotalCopies());
         media.setAvailableCopies(body.getAvailableCopies());
         media.setLocation(body.getLocation());

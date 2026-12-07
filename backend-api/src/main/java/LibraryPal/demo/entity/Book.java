@@ -56,6 +56,17 @@ public class Book {
     @Column(nullable = false)
     private String location;
 
+    @Column(length = 1000)
+    private String imageUrl;
+
+    public String getImageUrl() {
+    return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+    }
+
     // Every book must belong to a specific library.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "local_library_id", nullable = false)

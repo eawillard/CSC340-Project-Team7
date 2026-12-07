@@ -75,6 +75,15 @@ public class BookRequest {
     public void setAvailableCopies(Integer availableCopies) {
         this.availableCopies = availableCopies;
     }
+    private String imageUrl;
+
+    public String getImageUrl() {
+    return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+    this.imageUrl = imageUrl;
+    }
 
     public String getLocation() { return location; }
     public void setLocation(String location) {
