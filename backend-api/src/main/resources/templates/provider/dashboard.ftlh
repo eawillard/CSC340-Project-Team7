@@ -63,23 +63,7 @@
                         View and manage requests →
                     </p>
                 </a>
-
-                <a href="/provider/donations"
-                   class="stat-card"
-                   style="text-decoration:none; color:inherit;">
-                    <div class="stat-number">
-                        ${pendingDonations!0}
-                    </div>
-                    <div class="stat-label">
-                        Pending Donations
-                    </div>
-                    <p style="margin-top:0.5rem;">
-                        Review donations →
-                    </p>
-                </a>
-
             </div>
-
         </section>
 
         <section class="section">

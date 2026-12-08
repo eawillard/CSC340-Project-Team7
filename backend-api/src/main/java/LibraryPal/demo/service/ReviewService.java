@@ -168,4 +168,27 @@ public class ReviewService {
                     "Please choose a rating from 1 to 5 stars");
         }
     }
+        // Providers can delete reviews.
+        @Transactional
+        public void deleteAsProvider(Long coordinatorId, Long reviewId) {
+        Review review = reviewRepository.findById(reviewId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "That review could not be found"));
+
+        if (!isManagedByCoordinator(review.getBook(), coordinatorId)) {
+            throw new IllegalArgumentException(
+                "You can only delete reviews on your library's books");
+        }
+
+        reviewRepository.delete(review);
+        }
+
+        private boolean isManagedByCoordinator(Book book, Long coordinatorId) {
+        return book != null
+            && book.getLocalLibrary() != null
+            && book.getLocalLibrary().getCoordinators() != null
+            && book.getLocalLibrary().getCoordinators().stream()
+                .anyMatch(coordinator ->
+                    coordinator.getId().equals(coordinatorId));
+        }
 }

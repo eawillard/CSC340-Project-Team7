@@ -7,6 +7,7 @@ import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Coordinator;
 import LibraryPal.demo.entity.LocalLibrary;
 import LibraryPal.demo.entity.Donation;
+import LibraryPal.demo.entity.Review;
 
 import LibraryPal.demo.repository.BookRepository;
 import LibraryPal.demo.repository.MediaRepository;
@@ -17,7 +18,7 @@ import LibraryPal.demo.service.CoordinatorService;
 import LibraryPal.demo.service.LocalLibraryService;
 import LibraryPal.demo.service.PickupService;
 import LibraryPal.demo.service.DonationService;
-
+import LibraryPal.demo.service.ReviewService;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -43,6 +44,7 @@ public class ProviderPageController {
     private final LocalLibraryService localLibraryService;
     private final PickupService pickupService;
     private final DonationService donationService;
+    private final ReviewService reviewService;
 
     public ProviderPageController(
             CoordinatorService coordinatorService,
@@ -52,7 +54,8 @@ public class ProviderPageController {
             LocalLibraryRepository localLibraryRepository,
             LocalLibraryService localLibraryService,
             PickupService pickupService,
-            DonationService donationService
+            DonationService donationService,
+            ReviewService reviewService
     ) {
         this.coordinatorService = coordinatorService;
         this.passwordEncoder = passwordEncoder;
@@ -62,6 +65,7 @@ public class ProviderPageController {
         this.localLibraryService = localLibraryService;
         this.pickupService = pickupService;
         this.donationService = donationService;
+        this.reviewService = reviewService;
     }
 
     // SESSION MANAGEMENT
@@ -1053,6 +1057,26 @@ public class ProviderPageController {
 
         return "redirect:/provider/libraries";
     }
+    @GetMapping("/reviews")
+public String reviews(HttpSession session, Model model) {
+    Coordinator coordinator = getCurrentCoordinator(session);
+
+    List<Book> books = localLibraryService.getByCoordinator(coordinator.getId())
+            .stream()
+            .flatMap(library -> bookRepository
+                    .findByLocalLibraryId(library.getId()).stream())
+            .toList();
+
+    List<Review> reviews = books.stream()
+            .flatMap(book -> reviewService.getForBook(book.getId()).stream())
+            .toList();
+
+    model.addAttribute("coordinator", coordinator);
+    model.addAttribute("reviews", reviews);
+    model.addAttribute("averageRating", reviewService.averageRating(reviews));
+
+    return "provider/reviews";
+}
 
     // LOG OUT
 
@@ -1159,4 +1183,5 @@ public class ProviderPageController {
 
                 return "redirect:/provider/donations";
         }
+        
 }

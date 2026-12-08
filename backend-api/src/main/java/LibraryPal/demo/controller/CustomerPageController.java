@@ -303,6 +303,8 @@ public class CustomerPageController {
         model.addAttribute("books", bookBrowseService.search(q));
         model.addAttribute("media", mediaBrowseService.getAvailableMedia());
         model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("onlyMine", onlyMine);
+        model.addAttribute("libraryId", libraryId);
 
         return "customer/books";
     }
