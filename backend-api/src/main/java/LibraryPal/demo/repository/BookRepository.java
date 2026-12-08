@@ -1,3 +1,4 @@
+
 package LibraryPal.demo.repository;
 
 import LibraryPal.demo.entity.Book;
@@ -8,6 +9,11 @@ import java.util.List;
 import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
+
+    // Load each book's library when retrieving all books.
+    @Override
+    @EntityGraph(attributePaths = "localLibrary")
+    List<Book> findAll();
 
     // Find books across all libraries belonging to a coordinator.
     @EntityGraph(attributePaths = "localLibrary")
@@ -28,7 +34,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
             String isbn, Long coordinatorId, Long id);
 
     // Find books belonging to a particular library.
-    // Load the library to prevent FreeMarker lazy-loading errors.
     @EntityGraph(attributePaths = "localLibrary")
     List<Book> findByLocalLibraryId(Long libraryId);
 
