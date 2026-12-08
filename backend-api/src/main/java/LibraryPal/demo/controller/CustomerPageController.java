@@ -297,6 +297,7 @@ public class CustomerPageController {
 
         // "mine" limits the list to the customer's connected library
         boolean onlyMine = mine != null && customer.getLocalLibrary() != null;
+        Long libraryId = onlyMine ? customer.getLocalLibrary().getId() : null;
 
         model.addAttribute("onlyMine", onlyMine);
         model.addAttribute("customer", customer);
