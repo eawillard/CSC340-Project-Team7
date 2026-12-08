@@ -2,9 +2,13 @@ package LibraryPal.demo.controller;
 
 import LibraryPal.demo.entity.Book;
 import LibraryPal.demo.entity.Customer;
+import LibraryPal.demo.entity.Review;
+import LibraryPal.demo.entity.ServiceRequest;
 import LibraryPal.demo.service.BookBrowseService;
+import LibraryPal.demo.service.CustomerActivityService;
 import LibraryPal.demo.service.CustomerService;
 import LibraryPal.demo.service.PickupService;
+import LibraryPal.demo.service.ReviewService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -19,33 +23,71 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
+import java.util.List;
 
 // FreeMarker pages for the customer actor. Each handler calls a service
-// and returns the name of a template under templates/customer/.
+// and returns the name of a template under templates/customer/
 @Controller
 @RequestMapping("/customer")
 public class CustomerPageController {
 
     private static final String SESSION_KEY = "customerId";
-    private static final String LOGIN = "redirect:/login";
+    private static final String LOGIN = "redirect:/customer/login";
 
     private final CustomerService customerService;
     private final BookBrowseService bookBrowseService;
     private final PickupService pickupService;
+    private final ReviewService reviewService;
+    private final CustomerActivityService activityService;
 
     public CustomerPageController(
             CustomerService customerService,
             BookBrowseService bookBrowseService,
-            PickupService pickupService) {
+            PickupService pickupService,
+            ReviewService reviewService,
+            CustomerActivityService activityService) {
         this.customerService = customerService;
         this.bookBrowseService = bookBrowseService;
         this.pickupService = pickupService;
+        this.reviewService = reviewService;
+        this.activityService = activityService;
     }
 
     @GetMapping({"", "/"})
     public String home(HttpSession session) {
         return session.getAttribute(SESSION_KEY) == null
-                ? LOGIN : "redirect:/customer/books";
+                ? LOGIN : "redirect:/customer/dashboard";
+    }
+
+    // ---------- Dashboard ----------
+
+    @GetMapping("/dashboard")
+    public String dashboard(HttpSession session, Model model) {
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        List<ServiceRequest> upcoming = pickupService
+                .getForCustomer(customer.getId())
+                .stream()
+                .filter(r -> "PENDING".equalsIgnoreCase(r.getStatus())
+                        || "APPROVED".equalsIgnoreCase(r.getStatus()))
+                .limit(3)
+                .toList();
+
+        List<Review> recentReviews = reviewService
+                .getForCustomer(customer.getId())
+                .stream()
+                .limit(3)
+                .toList();
+
+        model.addAttribute("customer", customer);
+        model.addAttribute("activity",
+                activityService.forCustomer(customer.getId()));
+        model.addAttribute("upcoming", upcoming);
+        model.addAttribute("recentReviews", recentReviews);
+        return "customer/dashboard";
     }
 
     // ---------- Account: register, login, logout (US-3) ----------
@@ -116,7 +158,7 @@ public class CustomerPageController {
             request.changeSessionId();
             request.getSession().setAttribute(SESSION_KEY, customer.getId());
 
-            return "redirect:/customer/books";
+            return "redirect:/customer/dashboard";
         } catch (IllegalArgumentException e) {
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("username", username);
@@ -140,7 +182,61 @@ public class CustomerPageController {
         }
 
         model.addAttribute("customer", customer);
+        model.addAttribute("activity",
+                activityService.forCustomer(customer.getId()));
         return "customer/profile";
+    }
+
+    @PostMapping("/profile/password")
+    public String changePassword(
+            @RequestParam(defaultValue = "") String currentPassword,
+            @RequestParam(defaultValue = "") String newPassword,
+            @RequestParam(defaultValue = "") String confirmPassword,
+            HttpSession session,
+            RedirectAttributes redirect) {
+
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        try {
+            customerService.changePassword(customer.getId(),
+                    currentPassword, newPassword, confirmPassword);
+            redirect.addFlashAttribute("successMessage",
+                    "Your password was changed.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+        }
+
+        return "redirect:/customer/profile";
+    }
+
+    // A reader's public page: name, library and reviews. Customers can
+    // share this link with friends.
+    @GetMapping("/readers/{id}")
+    public String reader(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
+
+        Customer viewer = currentCustomer(session);
+        if (viewer == null) {
+            return LOGIN;
+        }
+
+        try {
+            Customer reader = customerService.findById(id);
+            model.addAttribute("customer", viewer);
+            model.addAttribute("reader", reader);
+            model.addAttribute("reviews",
+                    reviewService.getForCustomer(reader.getId()));
+            return "customer/reader";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/customer/dashboard";
+        }
     }
 
     @PostMapping("/profile")
@@ -170,6 +266,8 @@ public class CustomerPageController {
             return "redirect:/customer/profile";
         } catch (IllegalArgumentException e) {
             model.addAttribute("customer", customer);
+            model.addAttribute("activity",
+                    activityService.forCustomer(customer.getId()));
             model.addAttribute("errorMessage", e.getMessage());
             model.addAttribute("editName", name);
             model.addAttribute("editUsername", username);
@@ -182,6 +280,7 @@ public class CustomerPageController {
     @GetMapping("/books")
     public String books(
             @RequestParam(required = false) String q,
+            @RequestParam(required = false) String mine,
             HttpSession session,
             Model model) {
 
@@ -190,9 +289,14 @@ public class CustomerPageController {
             return LOGIN;
         }
 
+        // "mine" limits the list to the customer's connected library
+        boolean onlyMine = mine != null && customer.getLocalLibrary() != null;
+        Long libraryId = onlyMine ? customer.getLocalLibrary().getId() : null;
+
         model.addAttribute("customer", customer);
-        model.addAttribute("books", bookBrowseService.search(q));
+        model.addAttribute("books", bookBrowseService.search(q, libraryId));
         model.addAttribute("q", q == null ? "" : q);
+        model.addAttribute("onlyMine", onlyMine);
         return "customer/books";
     }
 
@@ -211,8 +315,16 @@ public class CustomerPageController {
         try {
             Book book = bookBrowseService.getById(id);
             model.addAttribute("customer", customer);
+            List<Review> reviews = reviewService.getForBook(id);
+
             model.addAttribute("book", book);
             model.addAttribute("today", LocalDate.now().toString());
+            model.addAttribute("reviews", reviews);
+            model.addAttribute("reviewCount", reviews.size());
+            model.addAttribute("averageRating",
+                    reviewService.averageRating(reviews));
+            reviewService.findCustomerReview(customer.getId(), id)
+                    .ifPresent(r -> model.addAttribute("myReview", r));
             return "customer/book-detail";
         } catch (IllegalArgumentException e) {
             redirect.addFlashAttribute("errorMessage", e.getMessage());

@@ -41,6 +41,10 @@
                         <p><strong>Date:</strong> ${r.scheduleDate}</p>
                         <p><strong>Status:</strong> ${r.status}</p>
 
+                        <#if r.book??>
+                            <a href="/customer/books/${r.book.id?c}">View book or write a review</a>
+                        </#if>
+
                         <#if r.status == "PENDING" || r.status == "APPROVED">
                             <form method="post"
                                   action="/customer/requests/${r.id?c}/cancel"

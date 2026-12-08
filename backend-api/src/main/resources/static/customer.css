@@ -24,3 +24,49 @@
 .inline-form {
     display: inline;
 }
+
+/* Book covers and star ratings */
+.book-cover {
+    width: 150px;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #f5f5f5;
+    margin-bottom: 1rem;
+}
+
+.book-cover-small {
+    width: 90px;
+    height: 120px;
+}
+
+.stars {
+    color: #e0a100;
+    letter-spacing: 2px;
+}
+
+.stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.stat-row .stat {
+    flex: 1 1 140px;
+    text-align: center;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.stat-row .stat strong {
+    display: block;
+    font-size: 1.6rem;
+}
+
+.reply {
+    margin-left: 1rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid #bbb;
+    color: #444;
+}

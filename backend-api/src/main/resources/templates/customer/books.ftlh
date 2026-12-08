@@ -8,6 +8,7 @@
     <title>Browse Books | LibraryPal</title>
 </head>
 <body class="app-page">
+<#import "/customer/macros.ftlh" as m>
 <div class="container">
 
     <#include "/customer/customer-nav.ftlh">
@@ -30,6 +31,15 @@
             <form method="get" action="/customer/books">
                 <label for="q">Search by title or author:</label>
                 <input type="search" id="q" name="q" value="${q}">
+
+                <#if customer.localLibrary??>
+                    <label for="mine">
+                        <input type="checkbox" id="mine" name="mine" value="1"
+                               <#if onlyMine>checked</#if>>
+                        Only show books from ${customer.localLibrary.name}
+                    </label>
+                </#if>
+
                 <button type="submit">Search</button>
             </form>
         </section>
@@ -40,6 +50,7 @@
             <#if books?has_content>
                 <#list books as book>
                     <article>
+                        <@m.cover book=book />
                         <h3>${book.title}</h3>
                         <p><strong>Author:</strong> ${book.author}</p>
                         <p><strong>Genre:</strong> ${book.genre}</p>

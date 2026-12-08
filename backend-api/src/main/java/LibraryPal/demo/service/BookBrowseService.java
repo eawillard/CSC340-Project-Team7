@@ -33,4 +33,18 @@ public class BookBrowseService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "That book could not be found"));
     }
+
+    // Same search, limited to one library when libraryId is not null.
+    public List<Book> search(String query, Long libraryId) {
+        List<Book> books = search(query);
+
+        if (libraryId == null) {
+            return books;
+        }
+
+        return books.stream()
+                .filter(b -> b.getLocalLibrary() != null
+                        && libraryId.equals(b.getLocalLibrary().getId()))
+                .toList();
+    }
 }
