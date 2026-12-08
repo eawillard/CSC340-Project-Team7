@@ -10,6 +10,7 @@ import LibraryPal.demo.service.MediaBrowseService;
 import LibraryPal.demo.service.CustomerService;
 import LibraryPal.demo.service.PickupService;
 import LibraryPal.demo.service.ReviewService;
+import LibraryPal.demo.service.CustomerActivityService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -46,7 +47,10 @@ public class CustomerPageController {
             CustomerService customerService,
             BookBrowseService bookBrowseService,
             MediaBrowseService mediaBrowseService,
-            PickupService pickupService) {
+            PickupService pickupService,
+            ReviewService reviewService,
+            CustomerActivityService activityService) {
+
         this.customerService = customerService;
         this.bookBrowseService = bookBrowseService;
         this.mediaBrowseService = mediaBrowseService;
