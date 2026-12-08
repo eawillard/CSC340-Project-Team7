@@ -20,6 +20,12 @@ public class ServiceRequest {
     @JsonIgnore
     private Book book;
 
+    // The media item this request is for
+    @ManyToOne
+    @JoinColumn(name = "media_id")
+    @JsonIgnore
+    private Media media;
+
     @ManyToOne
     @JoinColumn(name = "book_service_id")
     private BookService bookService;
@@ -109,5 +115,11 @@ public class ServiceRequest {
     }
     public void setBook(Book book) {
         this.book = book;
+    }
+    public Media getMedia() {
+    return media;
+    }
+    public void setMedia(Media media) {
+        this.media = media;
     }
 }

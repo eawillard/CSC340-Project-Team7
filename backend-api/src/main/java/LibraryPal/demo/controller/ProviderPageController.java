@@ -6,6 +6,7 @@ import LibraryPal.demo.entity.Book;
 import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Coordinator;
 import LibraryPal.demo.entity.LocalLibrary;
+import LibraryPal.demo.entity.Donation;
 
 import LibraryPal.demo.repository.BookRepository;
 import LibraryPal.demo.repository.MediaRepository;
@@ -15,6 +16,7 @@ import LibraryPal.demo.repository.CoordinatorRepository;
 import LibraryPal.demo.service.CoordinatorService;
 import LibraryPal.demo.service.LocalLibraryService;
 import LibraryPal.demo.service.PickupService;
+import LibraryPal.demo.service.DonationService;
 
 
 import java.util.Set;
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/provider")
@@ -40,6 +43,7 @@ public class ProviderPageController {
     private final LocalLibraryService localLibraryService;
     private final CoordinatorRepository coordinatorRepository;
     private final PickupService pickupService;
+    private final DonationService donationService;
 
     public ProviderPageController(
             CoordinatorService coordinatorService,
@@ -49,7 +53,8 @@ public class ProviderPageController {
             LocalLibraryRepository localLibraryRepository,
             LocalLibraryService localLibraryService,
             CoordinatorRepository coordinatorRepository,
-            PickupService pickupService
+            PickupService pickupService,
+            DonationService donationService
     ) {
         this.coordinatorService = coordinatorService;
         this.passwordEncoder = passwordEncoder;
@@ -59,6 +64,7 @@ public class ProviderPageController {
         this.localLibraryService = localLibraryService;
         this.coordinatorRepository = coordinatorRepository;
         this.pickupService = pickupService;
+        this.donationService = donationService;
     }
 
     // SESSION MANAGEMENT
@@ -1123,4 +1129,37 @@ public class ProviderPageController {
                 .toList();
     }
 
+        @GetMapping("/donations")
+        public String donations(HttpSession session, Model model) {
+                Coordinator coordinator = getCurrentCoordinator(session);
+                List<Donation> donations = donationService.getForCoordinator(coordinator.getId());
+
+                long pendingCount = donations.stream()
+                                .filter(donation -> "SUBMITTED".equalsIgnoreCase(donation.getStatus()))
+                                .count();
+
+                model.addAttribute("coordinator", coordinator);
+                model.addAttribute("donations", donations);
+                model.addAttribute("pendingCount", pendingCount);
+
+                return "provider/donations";
+        }
+
+        @PostMapping("/donations/{id}/status")
+        public String updateDonationStatus(
+                        @PathVariable Long id,
+                        @RequestParam String status,
+                        HttpSession session,
+                        RedirectAttributes redirect) {
+                Coordinator coordinator = getCurrentCoordinator(session);
+
+                try {
+                        donationService.updateDonationStatus(coordinator.getId(), id, status);
+                        redirect.addFlashAttribute("successMessage", "Donation status updated.");
+                } catch (IllegalArgumentException e) {
+                        redirect.addFlashAttribute("errorMessage", e.getMessage());
+                }
+
+                return "redirect:/provider/donations";
+        }
 }

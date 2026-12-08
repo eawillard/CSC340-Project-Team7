@@ -22,6 +22,7 @@ public class DonationService {
     private static final Set<String> VALID_CONDITIONS = Set.copyOf(CONDITIONS);
     private static final int MAX_TEXT = 255;
     private static final int MAX_NOTES = 1000;
+    private static final String SUBMITTED_STATUS = "SUBMITTED";
 
     private final DonationRepository donationRepository;
     private final CustomerRepository customerRepository;
@@ -74,7 +75,7 @@ public class DonationService {
         donation.setIsbn(cleanIsbn.isEmpty() ? null : cleanIsbn);
         donation.setBookCondition(condition);
         donation.setNotes(cleanNotes.isEmpty() ? null : cleanNotes);
-        donation.setStatus("SUBMITTED");
+        donation.setStatus(SUBMITTED_STATUS);
 
         return donationRepository.save(donation);
     }
@@ -118,4 +119,49 @@ public class DonationService {
         }
         return value.trim();
     }
+
+    @Transactional(readOnly = true)
+    public List<Donation> getForCoordinator(Long coordinatorId) {
+    return donationRepository
+        .findDistinctByLocalLibrary_Coordinators_IdOrderByDateSubmittedDesc(
+            coordinatorId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Donation> getPendingForCoordinator(Long coordinatorId) {
+    return donationRepository
+        .findDistinctByLocalLibrary_Coordinators_IdAndStatusOrderByDateSubmittedDesc(
+            coordinatorId, SUBMITTED_STATUS);
+    }
+    @Transactional
+public void updateDonationStatus(
+        Long coordinatorId,
+        Long donationId,
+        String status) {
+
+    if (!status.equals("ACCEPTED") && !status.equals("REJECTED")) {
+        throw new IllegalArgumentException("Invalid donation status");
+    }
+
+    Donation donation = donationRepository.findById(donationId)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("Donation not found"));
+
+    boolean belongsToCoordinator = donation.getLocalLibrary()
+            .getCoordinators()
+            .stream()
+            .anyMatch(c -> c.getId().equals(coordinatorId));
+
+    if (!belongsToCoordinator) {
+        throw new IllegalArgumentException("Donation not found");
+    }
+
+    if (!"SUBMITTED".equalsIgnoreCase(donation.getStatus())) {
+        throw new IllegalArgumentException(
+                "This donation has already been reviewed");
+    }
+
+    donation.setStatus(status);
+    donationRepository.save(donation);
+}
 }
