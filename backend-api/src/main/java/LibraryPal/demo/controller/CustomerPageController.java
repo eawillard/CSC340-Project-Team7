@@ -299,7 +299,6 @@ public class CustomerPageController {
         boolean onlyMine = mine != null && customer.getLocalLibrary() != null;
         Long libraryId = onlyMine ? customer.getLocalLibrary().getId() : null;
 
-        model.addAttribute("onlyMine", onlyMine);
         model.addAttribute("customer", customer);
         model.addAttribute("books", bookBrowseService.search(q));
         model.addAttribute("media", mediaBrowseService.getAvailableMedia());
