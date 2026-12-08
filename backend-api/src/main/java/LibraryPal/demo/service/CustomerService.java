@@ -1,6 +1,8 @@
 package LibraryPal.demo.service;
 
 import LibraryPal.demo.entity.Customer;
+import LibraryPal.demo.entity.LocalLibrary;
+import LibraryPal.demo.repository.LocalLibraryRepository;
 import LibraryPal.demo.repository.CustomerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -11,12 +13,15 @@ public class CustomerService {
 
     private final CustomerRepository customerRepository;
     private final PasswordEncoder passwordEncoder;
+    private final LocalLibraryRepository libraryRepository;
 
     public CustomerService(
             CustomerRepository customerRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            LocalLibraryRepository libraryRepository) {
         this.customerRepository = customerRepository;
         this.passwordEncoder = passwordEncoder;
+        this.libraryRepository = libraryRepository;
     }
 
     @Transactional
@@ -70,5 +75,52 @@ public class CustomerService {
         }
 
         return customer;
+    }
+
+    // Connect the customer to a library, or disconnect when libraryId is null.
+    @Transactional
+    public Customer connectLibrary(Long customerId, Long libraryId) {
+        Customer customer = findById(customerId);
+
+        if (libraryId == null) {
+            customer.setLocalLibrary(null);
+        } else {
+            LocalLibrary library = libraryRepository.findById(libraryId)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "That library could not be found"));
+            customer.setLocalLibrary(library);
+        }
+
+        return customerRepository.save(customer);
+    }
+
+    @Transactional
+    public void changePassword(
+            Long customerId,
+            String currentPassword,
+            String newPassword,
+            String confirmPassword) {
+
+        Customer customer = findById(customerId);
+
+        if (currentPassword == null
+                || !passwordEncoder.matches(
+                        currentPassword, customer.getPassword())) {
+            throw new IllegalArgumentException(
+                    "Your current password is not correct");
+        }
+
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new IllegalArgumentException(
+                    "The new password must be at least 6 characters");
+        }
+
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException(
+                    "The new passwords do not match");
+        }
+
+        customer.setPassword(passwordEncoder.encode(newPassword));
+        customerRepository.save(customer);
     }
 }

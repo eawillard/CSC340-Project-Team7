@@ -2,6 +2,9 @@ package LibraryPal.demo.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+import java.time.LocalDate;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +33,24 @@ public class Review {
     @JoinColumn(name = "customer_id", nullable = false)
     @JsonIgnore
     private Customer customer;
+
+    // the book being reviewed (many reviews : one book). Reviews are removed
+    // by the database if their book is deleted.
+    @ManyToOne
+    @JoinColumn(name = "book_id")
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    @JsonIgnore
+    private Book book;
+
+    // Nullable so reviews saved before this column existed still load.
+    private LocalDate dateAdded;
+
+    @PrePersist
+    protected void onCreate() {
+        if (dateAdded == null) {
+            dateAdded = LocalDate.now();
+        }
+    }
 
     public Review() {}
 
@@ -67,5 +88,21 @@ public class Review {
 
     public void setCustomer(Customer customer) {
         this.customer = customer;
+    }
+
+    public Book getBook() {
+        return book;
+    }
+
+    public void setBook(Book book) {
+        this.book = book;
+    }
+
+    public LocalDate getDateAdded() {
+        return dateAdded;
+    }
+
+    public void setDateAdded(LocalDate dateAdded) {
+        this.dateAdded = dateAdded;
     }
 }

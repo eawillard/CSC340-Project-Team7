@@ -33,6 +33,12 @@ public class Customer {
     @JsonIgnore
     private List<BookService> bookServices = new ArrayList<>();
 
+    // The library this customer is connected to (many customers : one library)
+    @ManyToOne
+    @JoinColumn(name = "local_library_id")
+    @JsonIgnore
+    private LocalLibrary localLibrary;
+
     public Customer() {
     }
 
@@ -62,5 +68,13 @@ public class Customer {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public LocalLibrary getLocalLibrary() {
+        return localLibrary;
+    }
+
+    public void setLocalLibrary(LocalLibrary localLibrary) {
+        this.localLibrary = localLibrary;
     }
 }
