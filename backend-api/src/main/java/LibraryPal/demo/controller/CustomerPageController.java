@@ -1,11 +1,12 @@
 package LibraryPal.demo.controller;
 
 import LibraryPal.demo.entity.Book;
+import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Customer;
 import LibraryPal.demo.entity.Review;
 import LibraryPal.demo.entity.ServiceRequest;
 import LibraryPal.demo.service.BookBrowseService;
-import LibraryPal.demo.service.CustomerActivityService;
+import LibraryPal.demo.service.MediaBrowseService;
 import LibraryPal.demo.service.CustomerService;
 import LibraryPal.demo.service.PickupService;
 import LibraryPal.demo.service.ReviewService;
@@ -36,6 +37,7 @@ public class CustomerPageController {
 
     private final CustomerService customerService;
     private final BookBrowseService bookBrowseService;
+    private final MediaBrowseService mediaBrowseService;
     private final PickupService pickupService;
     private final ReviewService reviewService;
     private final CustomerActivityService activityService;
@@ -43,11 +45,11 @@ public class CustomerPageController {
     public CustomerPageController(
             CustomerService customerService,
             BookBrowseService bookBrowseService,
-            PickupService pickupService,
-            ReviewService reviewService,
-            CustomerActivityService activityService) {
+            MediaBrowseService mediaBrowseService,
+            PickupService pickupService) {
         this.customerService = customerService;
         this.bookBrowseService = bookBrowseService;
+        this.mediaBrowseService = mediaBrowseService;
         this.pickupService = pickupService;
         this.reviewService = reviewService;
         this.activityService = activityService;
@@ -294,11 +296,15 @@ public class CustomerPageController {
         Long libraryId = onlyMine ? customer.getLocalLibrary().getId() : null;
 
         model.addAttribute("customer", customer);
-        model.addAttribute("books", bookBrowseService.search(q, libraryId));
+        model.addAttribute("books", bookBrowseService.search(q));
+        model.addAttribute("media", mediaBrowseService.getAvailableMedia());
         model.addAttribute("q", q == null ? "" : q);
-        model.addAttribute("onlyMine", onlyMine);
+
         return "customer/books";
     }
+        
+
+        
 
     @GetMapping("/books/{id}")
     public String bookDetail(

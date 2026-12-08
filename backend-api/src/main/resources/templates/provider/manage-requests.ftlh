@@ -48,7 +48,7 @@
 
                 <div class="stat-card">
                     <div class="stat-number">
-                        ${requestList?size}
+                        ${requests?size}
                     </div>
                     <div class="stat-label">
                         Total Requests

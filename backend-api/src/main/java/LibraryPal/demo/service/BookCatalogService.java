@@ -116,7 +116,16 @@ public class BookCatalogService {
                     "This ISBN already exists in this library");
         }
 
+        // Preserve existing inventory
+        int currentAvailableCopies = book.getAvailableCopies();
+        int currentTotalCopies = book.getTotalCopies();
+
+        // Update the other book details
         updateFields(book, request);
+
+        // Restore inventory so editing doesn't overwrite it
+        book.setAvailableCopies(currentAvailableCopies);
+        book.setTotalCopies(currentTotalCopies);
 
         return bookRepository.save(book);
     }

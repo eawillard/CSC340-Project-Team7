@@ -43,13 +43,18 @@
                                         You are assigned to this library.
                                     </p>
 
-                                    <button type="button" class="btn btn-outline" disabled>
-                                        Assigned
-                                    </button>
+                                    <form method="post"
+                                          action="/provider/libraries/${library.id}/unassign"
+                                          onsubmit="return confirm('Are you sure you want to leave this library? Your books will remain in the library.');">
+                                        <button type="submit" class="btn btn-outline">
+                                            Leave Library
+                                        </button>
+                                    </form>
                                 <#else>
-                                    <form method="post" action="/provider/libraries/${library.id}/assign">
+                                    <form method="post"
+                                          action="/provider/libraries/${library.id}/assign">
                                         <button type="submit" class="btn btn-primary">
-                                            Assign Myself
+                                            Join Library
                                         </button>
                                     </form>
                                 </#if>

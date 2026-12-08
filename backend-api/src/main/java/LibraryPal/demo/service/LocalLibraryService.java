@@ -119,6 +119,22 @@ public void delete(Long id) {
 }
     // Create a library without assigning a coordinator
     public LocalLibrary create(LocalLibrary library) {
-    return libraryRepository.save(library);
-}
+        return libraryRepository.save(library);
+    }
+
+    // Unassign a coordinator from a library
+    @Transactional
+    public void unassignCoordinator(Long libraryId, Long coordinatorId) {
+        LocalLibrary library = getById(libraryId);
+
+        Coordinator coordinator = coordinatorRepository.findById(coordinatorId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Coordinator not found"));
+
+        library.getCoordinators().remove(coordinator);
+        coordinator.getLibraries().remove(library);
+
+        libraryRepository.save(library);
+    }
 }
