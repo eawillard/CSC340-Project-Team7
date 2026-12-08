@@ -22,9 +22,9 @@
     5. Search for local library
 2. Provider:
     1. Create/modify/remove provider profile 
-    2. Add/Remove books
-    3. View customer statistics (requested books, view donations)  
-    4. Connect user to local library
+    2. Add/Edit/Remove books
+    3. View pending requests or donations  
+    4. View customer reviews
 
  ## Project Folder Structure
 
@@ -52,10 +52,10 @@ The application stores and retrieves project information using a PostgreSQL data
 
 ### 2. Provider
 1. Create, modify, and manage a provider profile.
-2. Add and manage books in library inventory.
+2. Add, manage, and delete books in library collection.
 3. View customer service requests associated with assigned libraries.
 4. Approve or deny pickup and drop-off requests.
-5. View relevant library and customer activity information.
+5. View book reviews and have the option to delete them.
 
 ## Project Folder Structure
 
