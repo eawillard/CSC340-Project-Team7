@@ -53,10 +53,10 @@ public class MediaService {
     }
 
     public Media getById(Long id) {
-        return mediaRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Media not found"));
-    }
+    return mediaRepository.findWithLocalLibraryById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Media not found"));
+}
 
     // COORDINATOR: Add media
     @Transactional

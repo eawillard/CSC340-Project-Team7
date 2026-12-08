@@ -70,3 +70,189 @@
     border-left: 3px solid #bbb;
     color: #444;
 }
+
+
+/* =========================================
+   LibraryPal visual improvements
+   ========================================= */
+
+:root {
+    --lp-cream: #f6f2ea;
+    --lp-paper: #fffdf9;
+    --lp-burgundy: #532c2e;
+    --lp-forest: #1e423f;
+    --lp-brown: #a97954;
+    --lp-muted: #665d57;
+    --lp-border: #e7ddd1;
+    --lp-shadow: 0 8px 24px rgba(52, 0, 11, 0.08);
+}
+
+/* Fix checkbox sizing and alignment */
+.app-page input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    accent-color: var(--lp-forest);
+    cursor: pointer;
+}
+
+.app-page label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: fit-content;
+    margin: 0.75rem 0 1rem;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+/* Overall page typography and spacing */
+.app-page {
+    background: var(--lp-cream);
+    color: var(--lp-forest);
+    line-height: 1.65;
+}
+
+.app-page .container {
+    width: min(1180px, 92%);
+    margin-inline: auto;
+}
+
+.app-page main {
+    width: min(1180px, 95%);
+    margin: 2.5rem auto 4rem;
+}
+
+.app-page h1,
+.app-page h2,
+.app-page h3 {
+    letter-spacing: -0.025em;
+}
+
+.app-page h1 {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+}
+
+.app-page h2 {
+    font-size: 1.7rem;
+    margin-bottom: 1.25rem;
+}
+
+.app-page h3 {
+    font-size: 1.25rem;
+}
+
+/* Navigation */
+.app-page nav {
+    background: var(--lp-burgundy);
+    border-bottom: 3px solid var(--lp-brown);
+}
+
+.app-page nav .navbar {
+    min-height: 72px;
+    gap: 1rem;
+}
+
+.app-page nav a {
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-page nav a:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+/* Cards */
+.app-page article,
+.app-page .content-card {
+    background: var(--lp-paper);
+    border: 1px solid var(--lp-border);
+    border-left: 4px solid var(--lp-brown);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--lp-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-page article:hover,
+.app-page .content-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px rgba(52, 0, 11, 0.12);
+}
+
+/* Forms */
+.app-page form {
+    background: var(--lp-paper);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--lp-shadow);
+}
+
+.app-page input:not([type="checkbox"]),
+.app-page select,
+.app-page textarea {
+    border: 1px solid var(--lp-border);
+    border-radius: 8px;
+    min-height: 44px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-page input:focus,
+.app-page select:focus,
+.app-page textarea:focus {
+    border-color: var(--lp-brown);
+    box-shadow: 0 0 0 3px rgba(169, 121, 84, 0.15);
+}
+
+/* Buttons */
+.app-page button {
+    border-radius: 8px;
+    padding: 0.75rem 1.25rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-page button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lp-shadow);
+}
+
+/* Links */
+.app-page main a {
+    text-underline-offset: 3px;
+}
+
+.app-page main a:hover {
+    text-decoration: underline;
+}
+
+/* Messages */
+.app-page .success-message,
+.app-page .error-message {
+    border-radius: 9px;
+    padding: 0.9rem 1.1rem;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .app-page .container {
+        width: 94%;
+    }
+
+    .app-page main {
+        width: 100%;
+        padding-inline: 1rem;
+    }
+
+    .app-page form {
+        padding: 1rem;
+    }
+
+    .app-page article {
+        padding: 1rem;
+    }
+}
