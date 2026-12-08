@@ -368,6 +368,58 @@ public class CustomerPageController {
         }
     }
 
+    @PostMapping("/media/{id}/request")
+    public String requestMedia(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "") String requestType,
+            @RequestParam(defaultValue = "") String scheduleDate,
+            HttpSession session,
+            RedirectAttributes redirect) {
+
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        try {
+                pickupService.schedule(
+                    customer.getId(), id, requestType, scheduleDate);
+
+            redirect.addFlashAttribute("successMessage",
+                    "Your request was scheduled.");
+            return "redirect:/customer/requests";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/customer/media/" + id;
+        }
+    }
+
+    // ---------- View individual media ----------
+
+    @GetMapping("/media/{id}")
+    public String mediaDetail(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
+
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        try {
+            Media media = mediaBrowseService.getById(id);
+            model.addAttribute("customer", customer);
+            model.addAttribute("media", media);
+            model.addAttribute("today", LocalDate.now().toString());
+            return "customer/media-detail";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/customer/books";
+        }
+    }
+
     // ---------- My requests (US-1) ----------
 
     @GetMapping("/requests")
@@ -425,4 +477,5 @@ public class CustomerPageController {
             return null;
         }
     }
+
 }

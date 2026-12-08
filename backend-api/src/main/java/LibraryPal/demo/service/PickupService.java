@@ -1,9 +1,12 @@
 package LibraryPal.demo.service;
 
 import LibraryPal.demo.entity.Book;
+import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Customer;
 import LibraryPal.demo.entity.ServiceRequest;
+
 import LibraryPal.demo.repository.BookRepository;
+import LibraryPal.demo.repository.MediaRepository;
 import LibraryPal.demo.repository.CustomerRepository;
 import LibraryPal.demo.repository.ServiceRequestRepository;
 
@@ -29,15 +32,18 @@ public class PickupService {
     private final ServiceRequestRepository requestRepository;
     private final CustomerRepository customerRepository;
     private final BookRepository bookRepository;
+    private final MediaRepository mediaRepository;
 
     public PickupService(
             ServiceRequestRepository requestRepository,
             CustomerRepository customerRepository,
-            BookRepository bookRepository) {
+            BookRepository bookRepository,
+            MediaRepository mediaRepository) {
 
         this.requestRepository = requestRepository;
         this.customerRepository = customerRepository;
         this.bookRepository = bookRepository;
+        this.mediaRepository = mediaRepository;
     }
 
     // CUSTOMER: Schedule a pickup or drop-off.
@@ -109,6 +115,72 @@ public class PickupService {
 
         return requestRepository.save(request);
     }
+    // CUSTOMER: Schedule a media pickup request.
+public ServiceRequest scheduleMedia(
+        Long customerId,
+        Long mediaId,
+        String requestType,
+        String scheduleDateText) {
+
+    Customer customer = customerRepository.findById(customerId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Customer not found"));
+
+    Media media = mediaRepository.findById(mediaId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "That media item could not be found"));
+
+    String type = requestType == null
+            ? ""
+            : requestType.trim().toUpperCase();
+
+    if (!type.equals(PICKUP) && !type.equals(DROP_OFF)) {
+        throw new IllegalArgumentException(
+                "Please choose pickup or drop-off");
+    }
+
+    LocalDate date = parseDate(scheduleDateText);
+
+    if (date.isBefore(LocalDate.now())) {
+        throw new IllegalArgumentException(
+                "The date cannot be in the past");
+    }
+
+    boolean alreadyRequested = requestRepository
+            .findByCustomerIdOrderByScheduleDateAsc(customerId)
+            .stream()
+            .anyMatch(r ->
+                    r.getMedia() != null
+                    && r.getMedia().getId().equals(mediaId)
+                    && r.getRequestType() != null
+                    && r.getRequestType().equalsIgnoreCase(type)
+                    && r.getStatus() != null
+                    && ACTIVE_STATUSES.contains(
+                            r.getStatus().toUpperCase()));
+
+    if (alreadyRequested) {
+        throw new IllegalArgumentException(
+                "You already have an active request for this media");
+    }
+
+    if (PICKUP.equals(type)
+            && media.getAvailableCopies() <= 0) {
+        throw new IllegalArgumentException(
+                "No copies of this media are available");
+    }
+
+    ServiceRequest request = new ServiceRequest();
+
+    request.setCustomer(customer);
+    request.setMedia(media);
+    request.setRequestType(type);
+    request.setScheduleDate(date);
+    request.setLocation(media.getLocalLibrary().getName());
+    request.setStatus("PENDING");
+    request.setDateAdded(LocalDate.now());
+
+    return requestRepository.save(request);
+}
 
     // CUSTOMER: Retrieve customer requests.
     @Transactional(readOnly = true)
@@ -199,20 +271,29 @@ public class PickupService {
     }
 
     // PROVIDER: Retrieve requests belonging to assigned libraries.
-    @Transactional(readOnly = true)
-    public List<ServiceRequest> getForLibraries(
-            List<Long> libraryIds) {
+  @Transactional(readOnly = true)
+public List<ServiceRequest> getForLibraries(
+        List<Long> libraryIds) {
 
-        if (libraryIds == null || libraryIds.isEmpty()) {
-            return List.of();
-        }
-
-        return requestRepository
-                .findByBook_LocalLibrary_IdInOrderByDateAddedDesc(
-                        libraryIds);
+    if (libraryIds == null || libraryIds.isEmpty()) {
+        return List.of();
     }
 
-    // PROVIDER: Approve or deny a request.
+    List<ServiceRequest> requests = new java.util.ArrayList<>();
+
+    requests.addAll(requestRepository
+            .findByBook_LocalLibrary_IdInOrderByDateAddedDesc(
+                    libraryIds));
+
+    requests.addAll(requestRepository
+            .findByMedia_LocalLibrary_IdInOrderByDateAddedDesc(
+                    libraryIds));
+
+    return requests;
+}
+   
+    // PROVIDER: Approve or deny a book or media request.
+    @Transactional
     public ServiceRequest updateProviderDecision(
             Long requestId,
             List<Long> libraryIds,
@@ -231,37 +312,56 @@ public class PickupService {
                     "This request has already been processed");
         }
 
-        // Deduct one copy when a pickup is approved.
+        // Deduct one copy when an approved request is a pickup.
         if ("APPROVED".equals(normalizedDecision)
-                && PICKUP.equalsIgnoreCase(
-                        request.getRequestType())) {
+                && PICKUP.equalsIgnoreCase(request.getRequestType())) {
 
-            Book book = request.getBook();
+            if (request.getBook() != null) {
 
-            if (book == null) {
+                // BOOK REQUEST
+                Book book = request.getBook();
+
+                if (book.getAvailableCopies() <= 0) {
+                    throw new IllegalArgumentException(
+                            "No available copies remain for this book");
+                }
+
+                book.setAvailableCopies(
+                        book.getAvailableCopies() - 1);
+
+                bookRepository.save(book);
+
+                System.out.println("BOOK INVENTORY UPDATED: "
+                        + book.getTitle());
+
+            } else if (request.getMedia() != null) {
+
+                // MEDIA REQUEST
+                Media media = request.getMedia();
+
+                if (media.getAvailableCopies() <= 0) {
+                    throw new IllegalArgumentException(
+                            "No available copies remain for this media");
+                }
+
+                media.setAvailableCopies(
+                        media.getAvailableCopies() - 1);
+
+                media.setAvailable(
+                        media.getAvailableCopies() > 0);
+
+                mediaRepository.save(media);
+
+                System.out.println("MEDIA INVENTORY UPDATED: "
+                        + media.getTitle());
+
+            } else {
                 throw new IllegalArgumentException(
-                        "Book not found");
+                        "This request has no associated book or media");
             }
-
-            if (book.getAvailableCopies() <= 0) {
-                throw new IllegalArgumentException(
-                        "No available copies remain for this book");
-            }
-
-            int previousCopies = book.getAvailableCopies();
-
-            book.setAvailableCopies(previousCopies - 1);
-
-            bookRepository.save(book);
-
-            System.out.println("BOOK INVENTORY UPDATED");
-            System.out.println("Book: " + book.getTitle());
-            System.out.println("Previous copies: " + previousCopies);
-            System.out.println("New available copies: "
-                    + book.getAvailableCopies());
         }
 
-        // Denying a pending request does not change inventory.
+        // A denied pending request does not change inventory.
         request.setStatus(normalizedDecision);
 
         return requestRepository.save(request);
@@ -287,18 +387,30 @@ public class PickupService {
         return normalized;
     }
 
-    // Ensure provider manages the library associated with the book.
+    // Ensure provider manages the library associated with
+    // either the book or the media item.
     private void validateLibraryAssignment(
             ServiceRequest request,
             List<Long> libraryIds) {
 
-        if (request.getBook() == null
-                || request.getBook().getLocalLibrary() == null
-                || request.getBook().getLocalLibrary().getId() == null
-                || libraryIds == null
-                || !libraryIds.contains(
-                        request.getBook()
-                                .getLocalLibrary().getId())) {
+        Long requestLibraryId = null;
+
+        if (request.getBook() != null
+                && request.getBook().getLocalLibrary() != null) {
+
+            requestLibraryId = request.getBook()
+                    .getLocalLibrary().getId();
+
+        } else if (request.getMedia() != null
+                && request.getMedia().getLocalLibrary() != null) {
+
+            requestLibraryId = request.getMedia()
+                    .getLocalLibrary().getId();
+        }
+
+        if (libraryIds == null
+                || requestLibraryId == null
+                || !libraryIds.contains(requestLibraryId)) {
 
             throw new IllegalArgumentException(
                     "You are not authorized to manage this request");
