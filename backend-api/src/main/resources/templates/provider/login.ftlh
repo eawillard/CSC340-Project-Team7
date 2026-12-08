@@ -6,7 +6,7 @@
 
     <link rel="stylesheet" href="/styles.css">
 
-    <title>Provider Login | LibraryPal</title>
+    <title>Coordinator Login | LibraryPal</title>
 </head>
 
 <body class="account-page">
@@ -18,7 +18,7 @@
 
 <main>
 
-    <h2>Provider Login</h2>
+    <h2>Coordinator Login</h2>
 
     <#if errorMessage??>
         <p class="error-message">${errorMessage}</p>
@@ -59,7 +59,7 @@
 
     </form>
 
-    <p>Don't have a provider account?
+    <p>Don't have a coordinator account?
         <a href="/provider/register">Register here</a>
     </p>
 

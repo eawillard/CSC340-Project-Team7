@@ -42,6 +42,9 @@
         <p>Don't have an account?
             <a href="/customer/register">Create an account</a>
         </p>
+
+        <p>Are you a library coordinator? <a href="/login">Coordinator Login</a>
+        </p>
     </main>
 
     <footer>

@@ -24,19 +24,24 @@
     </nav>
 
     <!-- Hero Section -->
+        <!-- Hero Section -->
     <section id="hero">
         <div class="container">
 
-            <h1>Welcome to LibraryPal</h1>
+            <div class="hero-card">
 
-            <p>
-                Connect with your local library and discover, request,
-                and manage your favorite books and resources more
-                efficiently than ever before.
-            </p>
+                <h1>Welcome to LibraryPal</h1>
 
-            <a href="/login">Sign In as a Customer</a>
-            <a href="/login">Sign In as a Provider</a>
+                <p>
+                    Connect with your local library and discover, request,
+                    and manage your favorite books and resources more
+                    efficiently than ever before.
+                </p>
+
+                <a href="/customer/login">Sign In as a Customer</a>
+                <a href="/login">Sign In as a Provider</a>
+
+            </div>
 
         </div>
     </section>
@@ -64,7 +69,7 @@
 
                 <p>${library.address}</p>
 
-                <a href="/customer/library/${library.id}">
+                <a href="/customer/libraries/${library.id?c}">
                     Browse books and connect
                 </a>
 
