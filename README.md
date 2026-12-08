@@ -28,6 +28,38 @@
 
  ## Project Folder Structure
 
+# LibraryPal
+
+## Team Members
+- Toni Graham
+- Ashlyn Willard
+
+## Description
+LibraryPal is a web-based platform designed to connect customers with local libraries and make library services more convenient. Customers can create and manage accounts, browse available books, search for local libraries, schedule book pickups and drop-offs, cancel requests, and write book reviews. Library providers can manage their profiles and book inventory, as well as review and process customer service requests for their libraries.
+
+The application stores and retrieves project information using a PostgreSQL database. It uses a Spring Boot backend and server-rendered FreeMarker pages to provide separate functionality for customers and library providers.
+
+## App Functions
+
+### 1. Customer
+1. Create and manage a customer profile.
+2. Browse and search available books.
+3. View book information.
+4. Schedule book pickup and drop-off requests.
+5. View and cancel service requests.
+6. Write and manage book reviews.
+7. Search for and view local libraries.
+
+### 2. Provider
+1. Create, modify, and manage a provider profile.
+2. Add and manage books in library inventory.
+3. View customer service requests associated with assigned libraries.
+4. Approve or deny pickup and drop-off requests.
+5. View relevant library and customer activity information.
+
+## Project Folder Structure
+
+```text
 CSC340-Project-Team7/
 ├── README.md
 ├── docs/
@@ -54,8 +86,10 @@ CSC340-Project-Team7/
         │
         └── test/
             └── java/
+```
 
-Folder Organization
+
+### Folder Organization
 
 docs/ – Contains project documentation, including the Software Requirements Specification (SRS), UML class diagram, and test plan.
 
@@ -77,7 +111,7 @@ test/ – Contains automated tests for the backend application.
 
 
 
-## Applications Used:
+### Applications Used:
 
 Java
 
