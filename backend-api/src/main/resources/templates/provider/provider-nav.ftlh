@@ -20,7 +20,9 @@
             <li>
                 <a href="/provider/books/new">Add Book</a>
             </li>
-            
+            <li>
+                <a href="/provider/reviews">Reviews</a>
+            </li>
             <li>
                 <a href="/provider/profile">Profile</a>
             </li>

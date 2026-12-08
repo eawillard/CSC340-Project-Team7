@@ -30,12 +30,12 @@
         <section>
             <form method="get" action="/customer/books">
                 <label for="q">Search by title or author:</label>
-                <input type="search" id="q" name="q" value="${q}">
+             <input type="search" id="q" name="q" value="${q!""}">
 
                 <#if customer.localLibrary??>
                     <label for="mine">
                         <input type="checkbox" id="mine" name="mine" value="1"
-                               <#if onlyMine>checked</#if>>
+                               <#if onlyMine!false>checked</#if>
                         Only show books from ${customer.localLibrary.name}
                     </label>
                 </#if>
@@ -86,7 +86,7 @@
                     <article class="card">
                         <div class="card-content">
                             <#if item.imageUrl?? && item.imageUrl?has_content>
-                                <img src="${item.imageUrl?html}" alt="${item.title?html}" style="max-width:180px; height:auto;">
+                                <img src="${item.imageUrl}" alt="${item.title}" style="max-width:180px; height:auto;">
                             </#if>
                             <h3>${item.title}</h3>
                             <p><strong>Media Type:</strong> ${item.mediaType}</p>
@@ -102,15 +102,7 @@
                                 </#if>
                             </p>
 
-                            <#if item.availableCopies gt 0>
-                                <a href="/customer/media/${item.id?c}" class="btn btn-primary">
-                                    View & Request Media
-                                </a>
-                            <#else>
-                                <button class="btn btn-outline" disabled>
-                                    Currently Unavailable
-                                </button>
-                            </#if>
+                            <p class="muted">Available in person at the library. Online requests are not available for media.</p>
                         </div>
                     </article>
                 </#list>
