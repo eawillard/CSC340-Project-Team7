@@ -65,6 +65,31 @@
                 </p>
             </#if>
         </section>
+                </section>
+
+        <!-- AVAILABLE MEDIA -->
+        <section>
+            <h2>Available Media</h2>
+            <#if media?has_content>
+                <#list media as item>
+                    <article class="card">
+                        <div class="card-content">
+                            <#if item.imageUrl?? && item.imageUrl?has_content>
+                                <img src="${item.imageUrl?html}" alt="${item.title?html}" style="max-width:180px; height:auto;">
+                            </#if>
+                            <h3>${item.title}</h3>
+                            <p><strong>Media Type:</strong> ${item.mediaType}</p>
+                            <p><strong>Creator:</strong> ${item.creator!"Not specified"}</p>
+                            <p><strong>Category:</strong> ${item.category!"Not specified"}</p>
+                            <p><strong>Library:</strong> ${item.localLibrary.name}</p>
+                            <p><strong>Status:</strong> Available (${item.availableCopies} of ${item.totalCopies} copies)</p>
+                        </div>
+                    </article>
+                </#list>
+            <#else>
+                <p class="muted">No media is currently available.</p>
+            </#if>
+        </section>
     </main>
 </div>
 </body>

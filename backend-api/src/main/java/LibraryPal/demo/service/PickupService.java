@@ -176,67 +176,65 @@ public class PickupService {
     }
 
         // PROVIDER: Approve or deny a request
-    @Transactional
-    public ServiceRequest updateProviderDecision(
-            Long requestId,
-            List<Long> libraryIds,
-            String decision) {
+   
+@Transactional
+public ServiceRequest updateProviderDecision(
+        Long requestId,
+        List<Long> libraryIds,
+        String decision) {
 
-        String normalizedDecision = normalizeDecision(decision);
+    String normalizedDecision = normalizeDecision(decision);
 
-        ServiceRequest request = requestRepository.findById(requestId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Request not found"));
+    ServiceRequest request = requestRepository.findById(requestId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Request not found"));
 
-        validateLibraryAssignment(request, libraryIds);
+    validateLibraryAssignment(request, libraryIds);
 
-        if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
-            throw new IllegalArgumentException(
-                    "This request has already been processed");
-        }
-
-        if ("APPROVED".equals(normalizedDecision)
-                && PICKUP.equalsIgnoreCase(request.getRequestType())) {
-            reservePickupCopy(request.getBook());
-        }
-
-        request.setStatus(normalizedDecision);
-        return requestRepository.save(request);
-    }
-
-    private String normalizeDecision(String decision) {
-        String normalized = decision == null
-                ? "" : decision.trim().toUpperCase();
-
-        if (!"APPROVED".equals(normalized)
-                && !"DENIED".equals(normalized)) {
-            throw new IllegalArgumentException("Invalid request decision");
-        }
-
-        return normalized;
-    }
-
-    private void validateLibraryAssignment(
-            ServiceRequest request, List<Long> libraryIds) {
-        if (request.getBook() == null
-                || request.getBook().getLocalLibrary() == null
-                || libraryIds == null
-                || !libraryIds.contains(
-                        request.getBook().getLocalLibrary().getId())) {
-            throw new IllegalArgumentException(
-                    "You cannot manage this request");
-        }
-    }
-
-   private void reservePickupCopy(Book book) {
-
-    if (book.getAvailableCopies() < 1) {
+    if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
         throw new IllegalArgumentException(
-                "No available copies remain for this book.");
+                "This request has already been processed");
     }
 
-    book.setAvailableCopies(book.getAvailableCopies() - 1);
+    // Update book availability when a pickup is approved
+    if ("APPROVED".equals(normalizedDecision)
+            && PICKUP.equalsIgnoreCase(request.getRequestType())) {
 
-    bookRepository.saveAndFlush(book);
+        Book book = bookRepository.findById(
+                request.getBook().getId()
+        ).orElseThrow(() -> new IllegalArgumentException(
+                "Book not found"));
+
+        if (book.getAvailableCopies() <= 0) {
+            throw new IllegalArgumentException(
+                    "No available copies remain for this book.");
+        }
+
+        book.setAvailableCopies(
+                book.getAvailableCopies() - 1
+        );
+
+        bookRepository.saveAndFlush(book);
+    }
+
+    // Restore availability if a pickup is denied
+    if ("DENIED".equals(normalizedDecision)
+            && PICKUP.equalsIgnoreCase(request.getRequestType())) {
+
+        Book book = request.getBook();
+
+        if (book.getAvailableCopies() < book.getTotalCopies()) {
+            book.setAvailableCopies(
+                    book.getAvailableCopies() + 1
+            );
+
+            bookRepository.saveAndFlush(book);
+        }
+    }
+
+    request.setStatus(normalizedDecision);
+
+    return requestRepository.save(request);
 }
+
 }

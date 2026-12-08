@@ -1,8 +1,10 @@
 package LibraryPal.demo.controller;
 
 import LibraryPal.demo.entity.Book;
+import LibraryPal.demo.entity.Media;
 import LibraryPal.demo.entity.Customer;
 import LibraryPal.demo.service.BookBrowseService;
+import LibraryPal.demo.service.MediaBrowseService;
 import LibraryPal.demo.service.CustomerService;
 import LibraryPal.demo.service.PickupService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,14 +33,17 @@ public class CustomerPageController {
 
     private final CustomerService customerService;
     private final BookBrowseService bookBrowseService;
+    private final MediaBrowseService mediaBrowseService;
     private final PickupService pickupService;
 
     public CustomerPageController(
             CustomerService customerService,
             BookBrowseService bookBrowseService,
+            MediaBrowseService mediaBrowseService,
             PickupService pickupService) {
         this.customerService = customerService;
         this.bookBrowseService = bookBrowseService;
+        this.mediaBrowseService = mediaBrowseService;
         this.pickupService = pickupService;
     }
 
@@ -192,9 +197,14 @@ public class CustomerPageController {
 
         model.addAttribute("customer", customer);
         model.addAttribute("books", bookBrowseService.search(q));
+        model.addAttribute("media", mediaBrowseService.getAvailableMedia());
         model.addAttribute("q", q == null ? "" : q);
+
         return "customer/books";
     }
+        
+
+        
 
     @GetMapping("/books/{id}")
     public String bookDetail(
