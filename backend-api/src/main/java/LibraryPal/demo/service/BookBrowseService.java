@@ -28,11 +28,13 @@ public class BookBrowseService {
                         text, text);
     }
 
+    
 public Book getById(Long id) {
     return bookRepository.findBookWithLibraryById(id)
             .orElseThrow(() -> new IllegalArgumentException(
                     "That book could not be found"));
 }
+
 
     // Same search, limited to one library when libraryId is not null.
     public List<Book> search(String query, Long libraryId) {

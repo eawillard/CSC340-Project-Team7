@@ -297,8 +297,8 @@ public class CustomerPageController {
 
         // "mine" limits the list to the customer's connected library
         boolean onlyMine = mine != null && customer.getLocalLibrary() != null;
-        Long libraryId = onlyMine ? customer.getLocalLibrary().getId() : null;
 
+        model.addAttribute("onlyMine", onlyMine);
         model.addAttribute("customer", customer);
         model.addAttribute("books", bookBrowseService.search(q));
         model.addAttribute("media", mediaBrowseService.getAvailableMedia());
@@ -384,7 +384,7 @@ public class CustomerPageController {
         }
 
         try {
-                pickupService.schedule(
+                pickupService.scheduleMedia(
                     customer.getId(), id, requestType, scheduleDate);
 
             redirect.addFlashAttribute("successMessage",
