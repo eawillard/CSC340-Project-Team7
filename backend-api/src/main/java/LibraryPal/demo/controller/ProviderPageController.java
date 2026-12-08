@@ -11,7 +11,7 @@ import LibraryPal.demo.entity.Donation;
 import LibraryPal.demo.repository.BookRepository;
 import LibraryPal.demo.repository.MediaRepository;
 import LibraryPal.demo.repository.LocalLibraryRepository;
-import LibraryPal.demo.repository.CoordinatorRepository;
+
 
 import LibraryPal.demo.service.CoordinatorService;
 import LibraryPal.demo.service.LocalLibraryService;
@@ -41,7 +41,6 @@ public class ProviderPageController {
     private final MediaRepository mediaRepository;
     private final LocalLibraryRepository localLibraryRepository;
     private final LocalLibraryService localLibraryService;
-    private final CoordinatorRepository coordinatorRepository;
     private final PickupService pickupService;
     private final DonationService donationService;
 
@@ -52,7 +51,6 @@ public class ProviderPageController {
             MediaRepository mediaRepository,
             LocalLibraryRepository localLibraryRepository,
             LocalLibraryService localLibraryService,
-            CoordinatorRepository coordinatorRepository,
             PickupService pickupService,
             DonationService donationService
     ) {
@@ -62,7 +60,6 @@ public class ProviderPageController {
         this.mediaRepository = mediaRepository;
         this.localLibraryRepository = localLibraryRepository;
         this.localLibraryService = localLibraryService;
-        this.coordinatorRepository = coordinatorRepository;
         this.pickupService = pickupService;
         this.donationService = donationService;
     }

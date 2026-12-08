@@ -86,8 +86,7 @@
                     <article class="card">
                         <div class="card-content">
                             <#if item.imageUrl?? && item.imageUrl?has_content>
-                                <img src="${item.imageUrl?html}" alt="${item.title?html}" style="max-width:180px; height:auto;">
-                            </#if>
+<img src="${item.imageUrl}" alt="${item.title}" style="max-width:180px; height:auto;">                            </#if>
                             <h3>${item.title}</h3>
                             <p><strong>Media Type:</strong> ${item.mediaType}</p>
                             <p><strong>Creator:</strong> ${item.creator!"Not specified"}</p>
