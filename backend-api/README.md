@@ -9,22 +9,75 @@
 
 
 
+
 ## API Endpoints
 
-The following table documents the endpoints implemented for the Customer, BookService, and Review features.
+The following table documents the REST API endpoints implemented for LibraryPal.
 
 | HTTP Method | Endpoint | Description / Use Case | Success Status | Implemented By |
 |---|---|---|---|---|
 | POST | `/api/customers/register` | Register a new customer account | `201 Created` | Toni — Customer |
 | GET | `/api/customers/{id}` | Retrieve a customer's profile | `200 OK` | Toni — Customer |
 | PUT | `/api/customers/{id}` | Update a customer's profile | `200 OK` | Toni — Customer |
-| GET | `/api/book-services` | List available book services | `200 OK` | Toni — BookService |
+| GET | `/api/book-services` | Retrieve all book services | `200 OK` | Toni — BookService |
 | GET | `/api/book-services/{id}` | Retrieve a book service by ID | `200 OK` | Toni — BookService |
 | POST | `/api/book-services` | Create a book service | `201 Created` | Toni — BookService |
 | PUT | `/api/book-services/{id}` | Update a book service | `200 OK` | Toni — BookService |
-| DELETE | `/api/book-services/{id}?customerId={customerId}` | Delete a book service associated with the specified customer | Confirm in controller or API client | Toni — BookService |
-| POST | `/api/reviews` | Submit a review for a customer | `201 Created` | Toni — Review |
-| PUT | `/api/reviews/{reviewId}` | Update a review | `200 OK` | Toni — Review |
+| DELETE | `/api/book-services/{id}?customerId={customerId}` | Delete a customer's book service | `204 No Content` | Toni — BookService |
+| POST | `/api/reviews` | Submit a customer review | `201 Created` | Toni — Review |
+| PUT | `/api/reviews/{reviewId}` | Update a customer review | `200 OK` | Toni — Review |
+| POST | `/api/coordinators` | Create a coordinator account | `201 Created` | Ashlyn — Coordinator |
+| GET | `/api/coordinators` | Retrieve all coordinators | `200 OK` | Ashlyn — Coordinator |
+| GET | `/api/coordinators/{id}` | Retrieve a coordinator by ID | `200 OK` | Ashlyn — Coordinator |
+| PUT | `/api/coordinators/{id}` | Update a coordinator | `200 OK` | Ashlyn — Coordinator |
+| DELETE | `/api/coordinators/{id}` | Delete a coordinator | `204 No Content` | Ashlyn — Coordinator |
+| GET | `/api/coordinators/{id}/statistics` | Retrieve service-request statistics | `200 OK` | Ashlyn — Coordinator |
+| POST | `/api/libraries` | Create a local library | `201 Created` | Ashlyn — Local Library |
+| GET | `/api/libraries` | Retrieve all local libraries | `200 OK` | Ashlyn — Local Library |
+| GET | `/api/libraries/{id}` | Retrieve a library by ID | `200 OK` | Ashlyn — Local Library |
+| PUT | `/api/libraries/{id}` | Update a local library | `200 OK` | Ashlyn — Local Library |
+| DELETE | `/api/libraries/{id}` | Delete a local library | `204 No Content` | Ashlyn — Local Library |
+| POST | `/api/media` | Create a media item | `201 Created` | Ashlyn — Media |
+| GET | `/api/media` | Retrieve all media items | `200 OK` | Ashlyn — Media |
+| GET | `/api/media/{id}` | Retrieve a media item by ID | `200 OK` | Ashlyn — Media |
+| GET | `/api/media/library/{libraryId}` | Retrieve media associated with a library | `200 OK` | Ashlyn — Media |
+| PUT | `/api/media/{id}` | Update a media item | `200 OK` | Ashlyn — Media |
+| DELETE | `/api/media/{id}` | Delete a media item | `204 No Content` | Ashlyn — Media |
+| POST | `/api/service-requests` | Create a pickup or drop-off request | `201 Created` | Ashlyn — Service Request |
+| GET | `/api/service-requests` | Retrieve all service requests | `200 OK` | Ashlyn — Service Request |
+| GET | `/api/service-requests/{id}` | Retrieve a service request by ID | `200 OK` | Ashlyn — Service Request |
+| PUT | `/api/service-requests/{id}/status` | Update a service request's status | `200 OK` | Ashlyn — Service Request |
+| PUT | `/api/service-requests/{id}/reschedule` | Reschedule a service request | `200 OK` | Ashlyn — Service Request |
+| PUT | `/api/service-requests/{id}/cancel` | Cancel a service request | `200 OK` | Ashlyn — Service Request |
+| DELETE | `/api/service-requests/{id}` | Delete a service request | `204 No Content` | Ashlyn — Service Request |
+
+
+
+
+## Use Cases Mapped to MVC Implementations
+
+LibraryPal uses the Model-View-Controller (MVC) architecture to organize its backend functionality. Each use case is handled by a controller, which communicates with a service to perform business logic and access the appropriate model (entity).
+
+Because these endpoints are REST APIs, the response is returned as JSON rather than a separate HTML view.
+
+| Use Case | Controller | Service | Model (Entity) | View / Response |
+|---|---|---|---|---|
+| Register, retrieve, and update customer profiles | CustomerController | CustomerService | Customer | CustomerResponse (JSON) |
+| Retrieve, create, update, and delete book services | BookServiceController | BookServiceService | BookService | BookService (JSON) |
+| Submit and update customer reviews | ReviewController | ReviewService | Review | ReviewResponse (JSON) |
+| Create, retrieve, update, and delete coordinator accounts | CoordinatorController | CoordinatorService | Coordinator | CoordinatorResponse (JSON) |
+| Retrieve coordinator service-request statistics | CoordinatorController | CoordinatorStatisticsService | Coordinator | CoordinatorStatisticsResponse (JSON) |
+| Create, retrieve, update, and delete local libraries | LocalLibraryController | LocalLibraryService | LocalLibrary | LocalLibrary (JSON) |
+| Create, retrieve, update, and delete media items | MediaController | MediaService | Media | Media (JSON) |
+| Create, retrieve, update, reschedule, cancel, and delete service requests | ServiceRequestController | ServiceRequestService | ServiceRequest | ServiceRequest (JSON) |
+
+### MVC Responsibilities
+
+- **Model:** Entity classes represent the application's data and are used to interact with the database.
+- **View:** REST API endpoints return data in JSON format. Response DTOs are used where applicable to structure the returned data.
+- **Controller:** Handles incoming HTTP requests, validates request data, calls the appropriate service, and returns the response.
+- **Service:** Contains the business logic and coordinates operations involving the application's data.
+
 
 
 ## Example Request Bodies
@@ -135,25 +188,6 @@ Example endpoint: `PUT /api/reviews/2`
 
 
 
-
-The following examples demonstrate the JSON request bodies for the Coordinator, Local Library, and Media endpoints, along with the Service Request endpoints implemented for LibraryPal.
-| HTTP Method | Endpoint | Description / Use Case | Success Status | Implemented By |
-|---|---|---|---|---|
-| GET | `/api/coordinators` | Retrieve all coordinators | 200 OK | Ashlyn - Coordinator |
-| GET | `/api/coordinators/{id}` | Retrieve a coordinator by ID | 200 OK | Ashlyn - Coordinator |
-| DELETE | `/api/coordinators/{id}` | Delete a coordinator | 204 No Content | Ashlyn - Coordinator |
-| GET | `/api/coordinators/{id}/statistics` | View service-request statistics | 200 OK | Ashlyn - Coordinator |
-| GET | `/api/libraries` | Retrieve all local libraries | 200 OK | Ashlyn - Local Library |
-| GET | `/api/libraries/{id}` | Retrieve a library by ID | 200 OK | Ashlyn - Local Library |
-| DELETE | `/api/libraries/{id}` | Delete a local library | 204 No Content | Ashlyn - Local Library |
-| GET | `/api/media` | Retrieve all media items | 200 OK | Ashlyn - Media |
-| GET | `/api/media/available` | Retrieve available media | 200 OK | Ashlyn - Media |
-| GET | `/api/media/{id}` | Retrieve a media item by ID | 200 OK | Ashlyn - Media |
-| GET | `/api/media/library/{libraryId}` | Retrieve media associated with a library | 200 OK | Ashlyn - Media |
-| DELETE | `/api/media/{id}` | Delete a media item | 204 No Content | Ashlyn - Media |
-| GET | `/api/service-requests` | Retrieve all service requests | 200 OK | Ashlyn - Service Request |
-| GET | `/api/service-requests/{id}` | Retrieve a service request by ID | 204 No Content | Ashlyn - Service Request |
-| DELETE | `/api/service-requests/{id}` | Delete a service request | 204 No Content | Ashlyn - Service Request |
 
 
 ### 1. Create a Coordinator
