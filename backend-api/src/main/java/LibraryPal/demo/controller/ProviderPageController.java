@@ -509,6 +509,7 @@ public class ProviderPageController {
             @RequestParam(required = false) Integer publicationYear,
             @RequestParam Integer totalCopies,
             @RequestParam String description,
+            @RequestParam(required = false) String imageUrl,
             @RequestParam Long libraryId,
             Model model) {
 
@@ -587,6 +588,11 @@ public class ProviderPageController {
             book.setAvailableCopies(totalCopies - checkedOut);
             book.setDescription(description.trim());
             book.setLocation(book.getLocalLibrary().getName());
+            book.setImageUrl(
+                   imageUrl == null || imageUrl.isBlank()
+                       ? null
+                      : imageUrl.trim()
+            );
 
             bookRepository.save(book);
 
@@ -1150,38 +1156,54 @@ public String reviews(HttpSession session, Model model) {
                 .toList();
     }
 
-        @GetMapping("/donations")
-        public String donations(HttpSession session, Model model) {
-                Coordinator coordinator = getCurrentCoordinator(session);
-                List<Donation> donations = donationService.getForCoordinator(coordinator.getId());
+    @GetMapping("/donations")
+    public String donations(HttpSession session, Model model) {
+        Coordinator coordinator = getCurrentCoordinator(session);
+        List<Donation> donations = donationService.getForCoordinator(coordinator.getId());
 
-                long pendingCount = donations.stream()
-                                .filter(donation -> "SUBMITTED".equalsIgnoreCase(donation.getStatus()))
-                                .count();
+        long pendingCount = donations.stream()
+                .filter(donation -> "SUBMITTED".equalsIgnoreCase(donation.getStatus()))
+                .count();
 
-                model.addAttribute("coordinator", coordinator);
-                model.addAttribute("donations", donations);
-                model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("coordinator", coordinator);
+        model.addAttribute("donations", donations);
+        model.addAttribute("pendingCount", pendingCount);
 
-                return "provider/donations";
+        return "provider/donations";
+    }
+
+    @PostMapping("/donations/{id}/status")
+    public String updateDonationStatus(
+            @PathVariable Long id,
+            @RequestParam String status,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        Coordinator coordinator = getCurrentCoordinator(session);
+
+        try {
+            donationService.updateDonationStatus(coordinator.getId(), id, status);
+            redirect.addFlashAttribute("successMessage", "Donation status updated.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
         }
 
-        @PostMapping("/donations/{id}/status")
-        public String updateDonationStatus(
-                        @PathVariable Long id,
-                        @RequestParam String status,
-                        HttpSession session,
-                        RedirectAttributes redirect) {
-                Coordinator coordinator = getCurrentCoordinator(session);
+        return "redirect:/provider/donations";
+    }
 
-                try {
-                        donationService.updateDonationStatus(coordinator.getId(), id, status);
-                        redirect.addFlashAttribute("successMessage", "Donation status updated.");
-                } catch (IllegalArgumentException e) {
-                        redirect.addFlashAttribute("errorMessage", e.getMessage());
-                }
+    @PostMapping("/reviews/{id}/delete")
+    public String deleteReview(
+            @PathVariable Long id,
+            HttpSession session,
+            RedirectAttributes redirect) {
+        Long coordinatorId = getCoordinatorId(session);
 
-                return "redirect:/provider/donations";
+        try {
+            reviewService.deleteAsProvider(coordinatorId, id);
+            redirect.addFlashAttribute("successMessage", "Review deleted.");
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
         }
-        
+
+        return "redirect:/provider/reviews";
+    }
 }

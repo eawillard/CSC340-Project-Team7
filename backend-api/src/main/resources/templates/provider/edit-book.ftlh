@@ -92,7 +92,8 @@
                                 id="publicationYear"
                                 name="publicationYear"
                                 min="1"
-                                value="${book.publicationYear!''}">
+                                value="<#if book.publicationYear??>${book.publicationYear?c}
+                                </#if>"
                         </div>
 
                         <div class="form-group">
@@ -114,6 +115,15 @@
                                 rows="5"
                                 maxlength="2000"
                                 required>${book.description!''}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="imageUrl">Book Cover Image URL</label>
+                            <input
+                                type="text"
+                                id="imageUrl"
+                                name="imageUrl"
+                                maxlength="1000"
+                                value="${book.imageUrl!''}">
                         </div>
 
                         <div class="form-group">
