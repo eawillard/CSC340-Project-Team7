@@ -64,6 +64,20 @@
                     </p>
                 </a>
 
+                <a href="/provider/donations"
+                   class="stat-card"
+                   style="text-decoration:none; color:inherit;">
+                    <div class="stat-number">
+                        ${pendingDonations!0}
+                    </div>
+                    <div class="stat-label">
+                        Pending Donations
+                    </div>
+                    <p style="margin-top:0.5rem;">
+                        Review donations →
+                    </p>
+                </a>
+
             </div>
 
         </section>
@@ -144,6 +158,41 @@
                     </div>
                 </div>
 
+            </div>
+
+        </section>
+
+        <!-- DONATION MANAGEMENT SECTION -->
+        <section class="section">
+
+            <h2>Donation Management</h2>
+
+            <p>
+                Review book donations submitted by customers
+                to your assigned libraries.
+            </p>
+
+            <div class="card">
+                <div class="card-content">
+
+                    <h3>Customer Book Donations</h3>
+
+                    <p>
+                        View donated books, check their condition
+                        and review pending submissions.
+                    </p>
+
+                    <p>
+                        <strong>Pending Donations:</strong>
+                        ${pendingDonations!0}
+                    </p>
+
+                    <a href="/provider/donations"
+                       class="btn btn-primary">
+                        View Donations
+                    </a>
+
+                </div>
             </div>
 
         </section>

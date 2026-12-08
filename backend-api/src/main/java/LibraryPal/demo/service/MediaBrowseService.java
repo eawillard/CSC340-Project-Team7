@@ -22,4 +22,10 @@ public class MediaBrowseService {
         return mediaRepository
                 .findDistinctByAvailableCopiesGreaterThan(0);
     }
+    @Transactional(readOnly = true)
+    public Media getById(Long id) {
+    return mediaRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Media item could not be found"));
+}
 }

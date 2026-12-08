@@ -93,7 +93,24 @@
                             <p><strong>Creator:</strong> ${item.creator!"Not specified"}</p>
                             <p><strong>Category:</strong> ${item.category!"Not specified"}</p>
                             <p><strong>Library:</strong> ${item.localLibrary.name}</p>
-                            <p><strong>Status:</strong> Available (${item.availableCopies} of ${item.totalCopies} copies)</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <#if item.availableCopies gt 0>
+                                    Available (${item.availableCopies} of ${item.totalCopies} copies)
+                                <#else>
+                                    Unavailable
+                                </#if>
+                            </p>
+
+                            <#if item.availableCopies gt 0>
+                                <a href="/customer/media/${item.id?c}" class="btn btn-primary">
+                                    View & Request Media
+                                </a>
+                            <#else>
+                                <button class="btn btn-outline" disabled>
+                                    Currently Unavailable
+                                </button>
+                            </#if>
                         </div>
                     </article>
                 </#list>

@@ -11,16 +11,28 @@ public interface ServiceRequestRepository
 
     long countByStatusIgnoreCase(String status);
 
+    @EntityGraph(attributePaths = {"book", "media", "customer"})
     List<ServiceRequest> findByCustomerIdOrderByScheduleDateAsc(
             Long customerId);
-    // provider side of service requests
-    // Load the book and customer before rendering provider requests.
+
+    // Existing book requests for providers
     @EntityGraph(attributePaths = {"book", "customer"})
     List<ServiceRequest>
     findByBook_LocalLibrary_IdInOrderByDateAddedDesc(
             List<Long> libraryIds);
 
+    // New media requests for providers
+    @EntityGraph(attributePaths = {"media", "customer"})
+    List<ServiceRequest>
+    findByMedia_LocalLibrary_IdInOrderByDateAddedDesc(
+            List<Long> libraryIds);
+
     long countByBook_LocalLibrary_IdInAndStatusIgnoreCase(
+            List<Long> libraryIds,
+            String status);
+
+    // New media request count
+    long countByMedia_LocalLibrary_IdInAndStatusIgnoreCase(
             List<Long> libraryIds,
             String status);
 }

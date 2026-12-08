@@ -10,6 +10,7 @@ import LibraryPal.demo.service.MediaBrowseService;
 import LibraryPal.demo.service.CustomerService;
 import LibraryPal.demo.service.PickupService;
 import LibraryPal.demo.service.ReviewService;
+import LibraryPal.demo.service.CustomerActivityService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
@@ -46,7 +47,10 @@ public class CustomerPageController {
             CustomerService customerService,
             BookBrowseService bookBrowseService,
             MediaBrowseService mediaBrowseService,
-            PickupService pickupService) {
+            PickupService pickupService,
+            ReviewService reviewService,
+            CustomerActivityService activityService) {
+
         this.customerService = customerService;
         this.bookBrowseService = bookBrowseService;
         this.mediaBrowseService = mediaBrowseService;
@@ -364,6 +368,58 @@ public class CustomerPageController {
         }
     }
 
+    @PostMapping("/media/{id}/request")
+    public String requestMedia(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "") String requestType,
+            @RequestParam(defaultValue = "") String scheduleDate,
+            HttpSession session,
+            RedirectAttributes redirect) {
+
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        try {
+                pickupService.schedule(
+                    customer.getId(), id, requestType, scheduleDate);
+
+            redirect.addFlashAttribute("successMessage",
+                    "Your request was scheduled.");
+            return "redirect:/customer/requests";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/customer/media/" + id;
+        }
+    }
+
+    // ---------- View individual media ----------
+
+    @GetMapping("/media/{id}")
+    public String mediaDetail(
+            @PathVariable Long id,
+            HttpSession session,
+            Model model,
+            RedirectAttributes redirect) {
+
+        Customer customer = currentCustomer(session);
+        if (customer == null) {
+            return LOGIN;
+        }
+
+        try {
+            Media media = mediaBrowseService.getById(id);
+            model.addAttribute("customer", customer);
+            model.addAttribute("media", media);
+            model.addAttribute("today", LocalDate.now().toString());
+            return "customer/media-detail";
+        } catch (IllegalArgumentException e) {
+            redirect.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/customer/books";
+        }
+    }
+
     // ---------- My requests (US-1) ----------
 
     @GetMapping("/requests")
@@ -421,4 +477,5 @@ public class CustomerPageController {
             return null;
         }
     }
+
 }
