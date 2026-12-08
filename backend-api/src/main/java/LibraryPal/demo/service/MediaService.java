@@ -71,14 +71,14 @@ public class MediaService {
 
         validateCopies(request);
 
-        Media media = new Media();
+       Media media = new Media();
 
-        updateFields(media, request);
+    updateFields(media, request);
 
     media.setAvailable(media.getAvailableCopies() > 0);
     media.setLocalLibrary(library);
 
-        return mediaRepository.save(media);
+    return mediaRepository.save(media);
     }
 
     // COORDINATOR: Edit media

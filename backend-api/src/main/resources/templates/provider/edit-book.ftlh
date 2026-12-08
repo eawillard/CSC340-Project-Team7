@@ -30,7 +30,11 @@
                 <div class="card-content">
 
                     <form action="/provider/books/${book.id}/edit" method="post">
-
+                        <input
+                              type="hidden"
+                             name="libraryId"
+                             value="${book.localLibrary.id}">
+                             
                         <div class="form-group">
                             <label for="title">Book Title *</label>
                             <input

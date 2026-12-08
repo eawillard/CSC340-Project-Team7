@@ -22,10 +22,13 @@ public interface MediaRepository extends JpaRepository<Media, Long> {
     @EntityGraph(attributePaths = "localLibrary")
     List<Media> findByAvailableCopiesGreaterThan(Integer copies);
 
-    // Find all media belonging to a particular library.
     @EntityGraph(attributePaths = "localLibrary")
     List<Media> findByLocalLibraryId(Long libraryId);
 
-    // Count media records in a particular library.
     long countByLocalLibraryId(Long libraryId);
+
+    // Customer: retrieve all media with at least one available copy.
+    @EntityGraph(attributePaths = "localLibrary")
+    List<Media> findDistinctByAvailableCopiesGreaterThan(Integer copies);
 }
+

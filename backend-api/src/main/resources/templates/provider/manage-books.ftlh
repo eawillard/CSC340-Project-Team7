@@ -105,7 +105,11 @@
 
                             <p>
                                 <strong>Publication Year:</strong>
-                                ${book.publicationYear!'Not provided'}
+                                <#if book.publicationYear??>
+                                    ${book.publicationYear?c}
+                                <#else>
+                                    Not provided
+                                </#if>
                             </p>
 
                             <p>

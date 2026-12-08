@@ -990,6 +990,21 @@ public class ProviderPageController {
 
         return "redirect:/provider/dashboard";
     }
+    // UNASSIGN YOURSELF FROM A LIBRARY
+    @PostMapping("/libraries/{id}/unassign")
+    public String unassignLibrary(
+            @PathVariable Long id,
+            HttpSession session) {
+
+        Long coordinatorId = getCoordinatorId(session);
+
+        localLibraryService.unassignCoordinator(
+                id,
+                coordinatorId
+        );
+
+        return "redirect:/provider/libraries";
+    }
 
     // CREATE A NEW LIBRARY
 

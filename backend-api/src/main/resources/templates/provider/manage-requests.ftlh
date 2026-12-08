@@ -63,9 +63,11 @@
 
             <h2>Incoming Requests</h2>
 
-            <#if requests?? && requests?has_content>
+            <#assign requestList = requests![]>
 
-                <#list requests as r>
+            <#if requestList?has_content>
+
+                <#list requestList as r>
 
                     <article class="card"
                              style="margin-bottom: 1.5rem;">
