@@ -9,6 +9,10 @@ import java.util.Optional;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
 
+        @Override
+        @EntityGraph(attributePaths = "localLibrary")
+        List<Book> findAll();
+
     // Find books across all libraries belonging to a coordinator.
     @EntityGraph(attributePaths = "localLibrary")
     List<Book> findDistinctByLocalLibraryCoordinators_Id(Long coordinatorId);
