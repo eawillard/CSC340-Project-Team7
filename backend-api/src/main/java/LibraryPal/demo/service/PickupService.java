@@ -78,13 +78,11 @@ public class PickupService {
         }
 
         if (type.equals(PICKUP)) {
-            if (book.getAvailableCopies() < 1) {
-                throw new IllegalArgumentException(
-                        "No copies of this book are available right now");
-            }
-            book.setAvailableCopies(book.getAvailableCopies() - 1);
-            bookRepository.save(book);
-        }
+              if (book.getAvailableCopies() < 1) {
+               throw new IllegalArgumentException(
+                "No copies of this book are available right now");
+           }
+    }
 
         ServiceRequest request = new ServiceRequest();
         request.setCustomer(customer);
@@ -104,29 +102,46 @@ public class PickupService {
                 .findByCustomerIdOrderByScheduleDateAsc(customerId);
     }
 
-    // Cancel one of the customer's own requests; a pickup frees its copy.
+    // Cancel one of the customer's own requests
     @Transactional
     public void cancel(Long customerId, Long requestId) {
         ServiceRequest request = requestRepository.findById(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "That request could not be found"));
 
+        validateCustomerOwnership(request, customerId);
+        validateCancellationStatus(request);
+
+        restoreApprovedPickupCopy(request);
+
+        request.setStatus("CANCELLED");
+        requestRepository.save(request);
+    }
+
+    private void validateCustomerOwnership(
+            ServiceRequest request, Long customerId) {
         if (request.getCustomer() == null
                 || !request.getCustomer().getId().equals(customerId)) {
             throw new IllegalArgumentException(
                     "You can only cancel your own requests");
         }
+    }
 
+    private void validateCancellationStatus(ServiceRequest request) {
         if (!ACTIVE_STATUSES.contains(request.getStatus())) {
             throw new IllegalArgumentException(
                     "This request can no longer be cancelled");
         }
+    }
 
-        request.setStatus("CANCELLED");
-        requestRepository.save(request);
+    private void restoreApprovedPickupCopy(ServiceRequest request) {
+        if (!"APPROVED".equalsIgnoreCase(request.getStatus())
+                || !PICKUP.equalsIgnoreCase(request.getRequestType())) {
+            return;
+        }
 
         Book book = request.getBook();
-        if (book != null && PICKUP.equals(request.getRequestType())
+        if (book != null
                 && book.getAvailableCopies() < book.getTotalCopies()) {
             book.setAvailableCopies(book.getAvailableCopies() + 1);
             bookRepository.save(book);
@@ -144,7 +159,7 @@ public class PickupService {
             throw new IllegalArgumentException("That date is not valid");
         }
     }
-    
+
     //  PROVIDER SIDE OF SERVICE REQUESTS
     // PROVIDER: Retrieve requests belonging to assigned libraries
     @Transactional(readOnly = true)
@@ -160,54 +175,68 @@ public class PickupService {
                         libraryIds);
     }
 
-    // PROVIDER: Approve or deny a request
+        // PROVIDER: Approve or deny a request
     @Transactional
     public ServiceRequest updateProviderDecision(
             Long requestId,
             List<Long> libraryIds,
             String decision) {
 
-        if (!"APPROVED".equals(decision)
-                && !"DENIED".equals(decision)) {
-            throw new IllegalArgumentException(
-                    "Invalid request decision");
-        }
+        String normalizedDecision = normalizeDecision(decision);
 
         ServiceRequest request = requestRepository.findById(requestId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Request not found"));
 
-        if (request.getBook() == null
-                || request.getBook().getLocalLibrary() == null
-                || !libraryIds.contains(
-                        request.getBook().getLocalLibrary().getId())) {
-
-            throw new IllegalArgumentException(
-                    "You cannot manage this request");
-        }
+        validateLibraryAssignment(request, libraryIds);
 
         if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
             throw new IllegalArgumentException(
                     "This request has already been processed");
         }
 
-        // Restore the reserved copy if a pickup is denied
-        if ("DENIED".equals(decision)
+        if ("APPROVED".equals(normalizedDecision)
                 && PICKUP.equalsIgnoreCase(request.getRequestType())) {
-
-            Book book = request.getBook();
-
-            if (book.getAvailableCopies() < book.getTotalCopies()) {
-                book.setAvailableCopies(
-                        book.getAvailableCopies() + 1);
-
-                bookRepository.save(book);
-            }
+            reservePickupCopy(request.getBook());
         }
 
-        request.setStatus(decision);
-
+        request.setStatus(normalizedDecision);
         return requestRepository.save(request);
     }
 
+    private String normalizeDecision(String decision) {
+        String normalized = decision == null
+                ? "" : decision.trim().toUpperCase();
+
+        if (!"APPROVED".equals(normalized)
+                && !"DENIED".equals(normalized)) {
+            throw new IllegalArgumentException("Invalid request decision");
+        }
+
+        return normalized;
+    }
+
+    private void validateLibraryAssignment(
+            ServiceRequest request, List<Long> libraryIds) {
+        if (request.getBook() == null
+                || request.getBook().getLocalLibrary() == null
+                || libraryIds == null
+                || !libraryIds.contains(
+                        request.getBook().getLocalLibrary().getId())) {
+            throw new IllegalArgumentException(
+                    "You cannot manage this request");
+        }
+    }
+
+   private void reservePickupCopy(Book book) {
+
+    if (book.getAvailableCopies() < 1) {
+        throw new IllegalArgumentException(
+                "No available copies remain for this book.");
+    }
+
+    book.setAvailableCopies(book.getAvailableCopies() - 1);
+
+    bookRepository.saveAndFlush(book);
+}
 }
