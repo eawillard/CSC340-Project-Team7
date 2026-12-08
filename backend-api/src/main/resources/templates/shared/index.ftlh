@@ -64,7 +64,7 @@
 
                 <p>${library.address}</p>
 
-                <a href="/customer/books">
+                <a href="/customer/library/${library.id}">
                     Browse books and connect
                 </a>
 
